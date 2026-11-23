@@ -47,6 +47,13 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   scrollbar-width: none;
 }
 
+/* Desktop collapsible sidebar state */
+@media (min-width: 768px) {
+  #sidebar.sidebar-collapsed {
+    display: none;
+  }
+}
+
 /* Notebook item active state */
 .notebook-item.active {
   background-color: #fef3c7;
@@ -66,6 +73,19 @@ html.dark .notebook-item.active .notebook-title {
   color: #fde68a;
 }
 
+/* A4 Page Styling (responsive on mobile, true A4 proportions on desktop) */
+.a4-page {
+  width: 100%;
+  max-width: 210mm;
+  min-height: 72vh;
+}
+
+@media (min-width: 768px) {
+  .a4-page {
+    min-height: 297mm;
+  }
+}
+
 /* Modal open helper */
 .modal-open {
   display: flex !important;
@@ -75,4 +95,35 @@ html.dark .notebook-item.active .notebook-title {
 .toast-visible {
   opacity: 1 !important;
   transform: translateY(0) !important;
+}
+
+/* Clean A4 Print Layout */
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+  .no-print,
+  #sidebar,
+  #sidebar-backdrop {
+    display: none !important;
+  }
+  body,
+  #app,
+  main,
+  #editor-scroll-container {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .a4-page {
+    box-shadow: none !important;
+    border: none !important;
+    min-height: 0 !important;
+    page-break-after: always;
+  }
+  .a4-page:last-child {
+    page-break-after: auto;
+  }
 }

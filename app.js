@@ -257,10 +257,12 @@
   const STORAGE_KEY_GH_GIST_ID = 'marathipad_gh_gist_id_v1';
   const STORAGE_KEY_THEME = 'marathipad_theme_v1';
   const STORAGE_KEY_FONT_SIZE = 'marathipad_fontsize_v1';
+  const STORAGE_KEY_LAYOUT = 'marathipad_layout_v1';
+  const STORAGE_KEY_SIDEBAR_COLLAPSED = 'marathipad_sidebar_collapsed_v1';
   const GIST_FILENAME = 'marathipad-notebooks.json';
   const GIST_DESCRIPTION = 'MarathiPad Notebooks History (Auto-synced)';
 
-  const FONT_SIZES = ['15px', '17px', '19px', '22px', '25px'];
+  const FONT_SIZES = ['16px', '18px', '20px', '23px', '26px'];
 
   function safeStorageGet(key, fallback = null) {
     try {
@@ -317,6 +319,9 @@
     marathiEnabled: true,
     instantMode: false,
     darkMode: savedTheme ? savedTheme === 'dark' : prefersDark,
+    a4Mode: safeStorageGet(STORAGE_KEY_LAYOUT) === 'a4',
+    sidebarCollapsedDesktop: safeStorageGet(STORAGE_KEY_SIDEBAR_COLLAPSED) === 'true',
+    activeEditorEl: null,
     fontSizeIdx: Math.min(
       FONT_SIZES.length - 1,
       Math.max(0, parseInt(safeStorageGet(STORAGE_KEY_FONT_SIZE, '1'), 10) || 1)
@@ -330,13 +335,21 @@
     syncTimer: null
   };
 
+  function normalizeNotebook(nb) {
+    if (!Array.isArray(nb.pages) || nb.pages.length === 0) {
+      nb.pages = [nb.content || ''];
+    }
+    nb.content = nb.pages.join('\n\n');
+    return nb;
+  }
+
   function loadInitialNotebooks() {
     const raw = safeStorageGet(STORAGE_KEY_NOTEBOOKS);
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          state.notebooks = parsed;
+          state.notebooks = parsed.map(normalizeNotebook);
         }
       } catch (_) {}
     }
@@ -344,15 +357,16 @@
     if (state.notebooks.length === 0) {
       const now = new Date().toISOString();
       state.notebooks = [
-        {
+        normalizeNotebook({
           id: createId(),
           title: 'माझी पहिली वही (Welcome)',
-          content:
-            'नमस्कार! मराठीPad मध्ये आपले स्वागत आहे.\n\nType in English and press Space to convert into मराठी automatically.\nExample: type "abhang" + Space -> अभंग.\n\nConnect your GitHub account in the sidebar to store all notebooks in your GitHub history.',
+          pages: [
+            'नमस्कार! मराठीPad मध्ये आपले स्वागत आहे.\n\nType in English and press Space to convert into मराठी automatically.\nExample: type "abhang" + Space -> अभंग.\n\nUse the top-left button to collapse the sidebar for full-width writing, or switch to A4 Pages to add multiple pages.'
+          ],
           pinned: true,
           createdAt: now,
           updatedAt: now
-        }
+        })
       ];
       persistNotebooksLocally();
     }
@@ -379,16 +393,24 @@
   const el = {
     sidebar: document.getElementById('sidebar'),
     sidebarBackdrop: document.getElementById('sidebar-backdrop'),
-    openSidebarBtn: document.getElementById('open-sidebar-btn'),
+    toggleSidebarBtn: document.getElementById('toggle-sidebar-btn'),
     closeSidebarBtn: document.getElementById('close-sidebar-btn'),
     newNotebookBtn: document.getElementById('new-notebook-btn'),
     searchInput: document.getElementById('search-notebooks-input'),
     notebookList: document.getElementById('notebook-list'),
     titleInput: document.getElementById('notebook-title-input'),
+    fullwidthContainer: document.getElementById('fullwidth-container'),
+    a4PagesContainer: document.getElementById('a4-pages-container'),
+    a4PagesList: document.getElementById('a4-pages-list'),
+    bottomAddPageBtn: document.getElementById('bottom-add-page-btn'),
     editor: document.getElementById('note-editor'),
     toggleMarathiBtn: document.getElementById('toggle-marathi-btn'),
     marathiStatusDot: document.getElementById('marathi-status-dot'),
     marathiModeLabel: document.getElementById('marathi-mode-label'),
+    marathiModeShort: document.getElementById('marathi-mode-short'),
+    toggleLayoutBtn: document.getElementById('toggle-layout-btn'),
+    layoutModeLabel: document.getElementById('layout-mode-label'),
+    addPageBtn: document.getElementById('add-page-btn'),
     toggleInstantBtn: document.getElementById('toggle-instant-btn'),
     instantModeLabel: document.getElementById('instant-mode-label'),
     fontDecBtn: document.getElementById('font-dec-btn'),
@@ -396,16 +418,28 @@
     toggleThemeBtn: document.getElementById('toggle-theme-btn'),
     themeIconMoon: document.getElementById('theme-icon-moon'),
     themeIconSun: document.getElementById('theme-icon-sun'),
+    moreActionsBtn: document.getElementById('more-actions-btn'),
+    moreActionsMenu: document.getElementById('more-actions-menu'),
+    mobInstantBtn: document.getElementById('mob-instant-btn'),
+    mobInstantLabel: document.getElementById('mob-instant-label'),
+    mobFontDecBtn: document.getElementById('mob-font-dec-btn'),
+    mobFontIncBtn: document.getElementById('mob-font-inc-btn'),
+    mobGuideBtn: document.getElementById('mob-guide-btn'),
+    mobCopyBtn: document.getElementById('mob-copy-btn'),
+    mobExportBtn: document.getElementById('mob-export-btn'),
+    mobPrintBtn: document.getElementById('mob-print-btn'),
     liveWordBuffer: document.getElementById('live-word-buffer'),
     suggestionChips: document.getElementById('suggestion-chips'),
     translitBar: document.getElementById('translit-bar'),
     saveStatus: document.getElementById('save-status'),
     wordCount: document.getElementById('word-count'),
     charCount: document.getElementById('char-count'),
+    pageCountFooter: document.getElementById('page-count-footer'),
     readTime: document.getElementById('read-time'),
     lastUpdatedLabel: document.getElementById('last-updated-label'),
     copyNoteBtn: document.getElementById('copy-note-btn'),
     downloadNoteBtn: document.getElementById('download-note-btn'),
+    printNoteBtn: document.getElementById('print-note-btn'),
     openGuideBtn: document.getElementById('open-guide-btn'),
     guideModal: document.getElementById('guide-modal'),
     closeGuideModalBtn: document.getElementById('close-guide-modal-btn'),
@@ -443,7 +477,7 @@
   }
 
   // =========================================================================
-  // 4. Theme, Font Size & UI Rendering
+  // 4. Theme, Sidebar, Font Size & Layout Rendering
   // =========================================================================
   function applyTheme() {
     document.documentElement.classList.toggle('dark', state.darkMode);
@@ -457,9 +491,132 @@
     safeStorageSet(STORAGE_KEY_THEME, state.darkMode ? 'dark' : 'light');
   }
 
+  function applySidebarDesktopState() {
+    el.sidebar.classList.toggle('sidebar-collapsed', state.sidebarCollapsedDesktop);
+    safeStorageSet(STORAGE_KEY_SIDEBAR_COLLAPSED, String(state.sidebarCollapsedDesktop));
+  }
+
   function applyFontSize() {
-    el.editor.style.fontSize = FONT_SIZES[state.fontSizeIdx];
+    const size = FONT_SIZES[state.fontSizeIdx];
+    el.editor.style.fontSize = size;
+    document.querySelectorAll('.a4-page-textarea').forEach((ta) => {
+      ta.style.fontSize = size;
+    });
     safeStorageSet(STORAGE_KEY_FONT_SIZE, String(state.fontSizeIdx));
+  }
+
+  function applyLayoutMode() {
+    safeStorageSet(STORAGE_KEY_LAYOUT, state.a4Mode ? 'a4' : 'full');
+    if (state.a4Mode) {
+      el.fullwidthContainer.classList.add('hidden');
+      el.a4PagesContainer.classList.remove('hidden');
+      el.a4PagesContainer.classList.add('flex');
+      el.layoutModeLabel.textContent = 'A4 Pages';
+      renderA4Pages();
+    } else {
+      el.fullwidthContainer.classList.remove('hidden');
+      el.a4PagesContainer.classList.add('hidden');
+      el.a4PagesContainer.classList.remove('flex');
+      el.layoutModeLabel.textContent = 'Full Width';
+      const nb = getActiveNotebook();
+      if (nb) {
+        el.editor.value = nb.pages.join('\n\n');
+        state.activeEditorEl = el.editor;
+      }
+    }
+  }
+
+  function renderA4Pages() {
+    const nb = getActiveNotebook();
+    if (!nb) return;
+    el.a4PagesList.innerHTML = '';
+
+    nb.pages.forEach((pageText, idx) => {
+      const card = document.createElement('div');
+      card.className =
+        'a4-page flex flex-col rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-sm p-5 sm:p-10 transition-colors';
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-2 mb-4 text-[11px] text-stone-400 dark:text-stone-500 no-print';
+      header.innerHTML = `<span class="font-medium">A4 • Page ${idx + 1} of ${nb.pages.length}</span>`;
+
+      if (nb.pages.length > 1) {
+        const delPageBtn = document.createElement('button');
+        delPageBtn.type = 'button';
+        delPageBtn.className = 'rounded px-2 py-0.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition';
+        delPageBtn.textContent = 'Remove Page';
+        delPageBtn.addEventListener('click', () => removeA4Page(idx));
+        header.appendChild(delPageBtn);
+      }
+
+      const ta = document.createElement('textarea');
+      ta.className =
+        'a4-page-textarea flex-1 w-full resize-none bg-transparent leading-relaxed text-stone-800 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none devanagari';
+      ta.style.fontSize = FONT_SIZES[state.fontSizeIdx];
+      ta.spellcheck = false;
+      ta.placeholder = idx === 0 ? 'Type in English and press Space for मराठी...' : `Page ${idx + 1}...`;
+      ta.value = pageText;
+
+      ta.addEventListener('focus', () => {
+        state.activeEditorEl = ta;
+        updateLivePreviewForCursor(ta);
+      });
+      ta.addEventListener('click', () => updateLivePreviewForCursor(ta));
+      ta.addEventListener('keyup', () => updateLivePreviewForCursor(ta));
+      ta.addEventListener('input', () => {
+        handleSmartSpaceInput(ta, () => {
+          nb.pages[idx] = ta.value;
+          nb.content = nb.pages.join('\n\n');
+        });
+        nb.pages[idx] = ta.value;
+        nb.content = nb.pages.join('\n\n');
+        handleEditorStateChange(false);
+      });
+
+      card.appendChild(header);
+      card.appendChild(ta);
+      el.a4PagesList.appendChild(card);
+
+      if (idx === 0) state.activeEditorEl = ta;
+    });
+  }
+
+  function addA4Page() {
+    const nb = getActiveNotebook();
+    if (!nb) return;
+    if (!state.a4Mode) {
+      nb.pages = [el.editor.value];
+      state.a4Mode = true;
+    }
+    nb.pages.push('');
+    nb.content = nb.pages.join('\n\n');
+    nb.updatedAt = new Date().toISOString();
+    persistNotebooksLocally();
+    applyLayoutMode();
+    updateCounts(nb.content);
+    renderSidebar();
+    scheduleGitHubSync();
+    const textareas = el.a4PagesList.querySelectorAll('.a4-page-textarea');
+    const lastTa = textareas[textareas.length - 1];
+    if (lastTa) {
+      lastTa.focus();
+      lastTa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    showToast(`Added Page ${nb.pages.length}`);
+  }
+
+  function removeA4Page(idx) {
+    const nb = getActiveNotebook();
+    if (!nb || nb.pages.length <= 1) return;
+    nb.pages.splice(idx, 1);
+    nb.content = nb.pages.join('\n\n');
+    nb.updatedAt = new Date().toISOString();
+    persistNotebooksLocally();
+    renderA4Pages();
+    updateCounts(nb.content);
+    renderSidebar();
+    scheduleGitHubSync();
+    showToast('Page removed');
   }
 
   function renderSidebar() {
@@ -504,14 +661,14 @@
 
       const meta = document.createElement('p');
       meta.className = 'mt-1 text-[10px] text-stone-400 dark:text-stone-500';
-      meta.textContent = formatRelativeTime(nb.updatedAt);
+      meta.textContent = `${formatRelativeTime(nb.updatedAt)} • ${nb.pages.length} ${nb.pages.length === 1 ? 'page' : 'pages'}`;
 
       info.appendChild(title);
       info.appendChild(snippet);
       info.appendChild(meta);
 
       const actions = document.createElement('div');
-      actions.className = 'flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition';
+      actions.className = 'flex items-center gap-0.5 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition';
 
       const pinBtn = document.createElement('button');
       pinBtn.type = 'button';
@@ -560,36 +717,43 @@
     const nb = getActiveNotebook();
     if (!nb) return;
     el.titleInput.value = nb.title;
-    el.editor.value = nb.content;
+    el.editor.value = nb.pages.join('\n\n');
+    applyLayoutMode();
     updateCounts(nb.content);
     el.lastUpdatedLabel.textContent = 'Updated ' + formatRelativeTime(nb.updatedAt);
-    updateLivePreviewForCursor();
+    updateLivePreviewForCursor(state.activeEditorEl || el.editor);
   }
 
   function updateCounts(text) {
+    const nb = getActiveNotebook();
     const trimmed = text.trim();
     const words = trimmed ? trimmed.split(/\s+/).length : 0;
-    const mins = words === 0 ? 0 : Math.max(1, Math.ceil(words / 180));
+    const pageCount = nb ? nb.pages.length : 1;
     el.wordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
-    el.charCount.textContent = `${text.length} characters`;
-    el.readTime.textContent = `${mins} min read`;
+    el.charCount.textContent = `${text.length} chars`;
+    const mins = words === 0 ? 0 : Math.max(1, Math.ceil(words / 180));
+    el.pageCountFooter.textContent = `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`;
+    if (el.readTime) el.readTime.textContent = `${mins} min read`;
   }
 
   function updateTypingModeUI() {
     if (state.marathiEnabled) {
       el.toggleMarathiBtn.className =
-        'flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-900/60';
+        'flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-2 sm:px-2.5 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-900/60';
       el.marathiStatusDot.className = 'inline-block h-2 w-2 rounded-full bg-amber-600 dark:bg-amber-400';
       el.marathiModeLabel.textContent = 'EN → मराठी: ON';
+      el.marathiModeShort.textContent = 'मराठी';
       el.translitBar.classList.remove('opacity-50');
     } else {
       el.toggleMarathiBtn.className =
-        'flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 transition hover:bg-stone-50 dark:hover:bg-stone-700';
+        'flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 sm:px-2.5 py-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 transition hover:bg-stone-50 dark:hover:bg-stone-700';
       el.marathiStatusDot.className = 'inline-block h-2 w-2 rounded-full bg-stone-400';
       el.marathiModeLabel.textContent = 'EN → मराठी: OFF';
+      el.marathiModeShort.textContent = 'EN';
       el.translitBar.classList.add('opacity-50');
     }
     el.instantModeLabel.textContent = state.instantMode ? 'Instant Keys' : 'Smart Word';
+    el.mobInstantLabel.textContent = `Mode: ${state.instantMode ? 'Instant Keys' : 'Smart Word'}`;
   }
 
   // =========================================================================
@@ -616,19 +780,20 @@
     inputEl.value = before + replacement + suffix + after;
     const newCursor = start + replacement.length + suffix.length;
     inputEl.setSelectionRange(newCursor, newCursor);
-    handleEditorStateChange();
   }
 
   function insertTextAtCursor(inputEl, symbol) {
-    const start = inputEl.selectionStart || 0;
-    const end = inputEl.selectionEnd || 0;
-    replaceWordRange(inputEl, start, end, symbol, '');
-    inputEl.focus();
+    const target = inputEl || state.activeEditorEl || el.editor;
+    const start = target.selectionStart || 0;
+    const end = target.selectionEnd || 0;
+    replaceWordRange(target, start, end, symbol, '');
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+    target.focus();
   }
 
-  function updateLivePreviewForCursor(targetEl = el.editor) {
+  function updateLivePreviewForCursor(targetEl = state.activeEditorEl || el.editor) {
     if (!state.marathiEnabled) {
-      el.liveWordBuffer.textContent = 'English mode active';
+      el.liveWordBuffer.textContent = 'English mode';
       el.suggestionChips.innerHTML = '';
       return;
     }
@@ -659,6 +824,7 @@
         const bounds = getCurrentLatinWordBounds(targetEl);
         if (bounds.word) {
           replaceWordRange(targetEl, bounds.start, bounds.end, cand, ' ');
+          targetEl.dispatchEvent(new Event('input', { bubbles: true }));
           targetEl.focus();
         }
       });
@@ -666,7 +832,7 @@
     });
   }
 
-  function handleSmartSpaceInput(targetEl) {
+  function handleSmartSpaceInput(targetEl, syncCallback) {
     if (!state.marathiEnabled) {
       updateLivePreviewForCursor(targetEl);
       return;
@@ -687,6 +853,7 @@
           if (candidates.length > 0) {
             const suffix = triggerChar === '.' && word.length > 1 ? '।' : (triggerChar === '\u00A0' ? ' ' : triggerChar);
             replaceWordRange(targetEl, start, pos, candidates[0], suffix);
+            if (syncCallback) syncCallback();
             updateLivePreviewForCursor(targetEl);
             return;
           }
@@ -700,6 +867,7 @@
         const converted = transliteratePhonetic(word);
         if (converted && converted !== word && !/[A-Za-z]/.test(converted)) {
           replaceWordRange(targetEl, start, end, converted, '');
+          if (syncCallback) syncCallback();
         }
       }
     }
@@ -712,14 +880,14 @@
   // =========================================================================
   function createNotebook() {
     const now = new Date().toISOString();
-    const nb = {
+    const nb = normalizeNotebook({
       id: createId(),
       title: `Notebook ${state.notebooks.length + 1}`,
-      content: '',
+      pages: [''],
       pinned: false,
       createdAt: now,
       updatedAt: now
-    };
+    });
     state.notebooks.unshift(nb);
     state.activeId = nb.id;
     persistNotebooksLocally();
@@ -728,6 +896,7 @@
     el.titleInput.focus();
     el.titleInput.select();
     scheduleGitHubSync();
+    closeMobileSidebar();
     showToast('New notebook created');
   }
 
@@ -774,11 +943,14 @@
     showToast('Notebook deleted');
   }
 
-  function handleEditorStateChange() {
+  function handleEditorStateChange(syncFromFullEditor = true) {
     const nb = getActiveNotebook();
     if (!nb) return;
     nb.title = el.titleInput.value;
-    nb.content = el.editor.value;
+    if (syncFromFullEditor && !state.a4Mode) {
+      nb.pages = [el.editor.value];
+      nb.content = el.editor.value;
+    }
     nb.updatedAt = new Date().toISOString();
     persistNotebooksLocally();
     updateCounts(nb.content);
@@ -929,7 +1101,7 @@
       }
       const parsed = JSON.parse(file.content);
       if (Array.isArray(parsed.notebooks) && parsed.notebooks.length > 0) {
-        state.notebooks = parsed.notebooks;
+        state.notebooks = parsed.notebooks.map(normalizeNotebook);
         state.activeId = state.notebooks[0].id;
         persistNotebooksLocally();
         renderSidebar();
@@ -1021,8 +1193,12 @@
   }
 
   // =========================================================================
-  // 8. Mobile Sidebar & Event Listeners
+  // 8. Sidebar Toggle, Copy/Export & Event Listeners
   // =========================================================================
+  function isDesktop() {
+    return window.innerWidth >= 768;
+  }
+
   function openMobileSidebar() {
     el.sidebar.classList.remove('-translate-x-full');
     el.sidebarBackdrop.classList.remove('hidden');
@@ -1033,9 +1209,62 @@
     el.sidebarBackdrop.classList.add('hidden');
   }
 
+  function toggleSidebar() {
+    if (isDesktop()) {
+      state.sidebarCollapsedDesktop = !state.sidebarCollapsedDesktop;
+      applySidebarDesktopState();
+    } else {
+      if (el.sidebar.classList.contains('-translate-x-full')) {
+        openMobileSidebar();
+      } else {
+        closeMobileSidebar();
+      }
+    }
+  }
+
+  async function copyActiveNote() {
+    const nb = getActiveNotebook();
+    const text = nb ? nb.content : el.editor.value;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        el.editor.select();
+        document.execCommand('copy');
+      }
+      showToast('Copied note to clipboard');
+    } catch (_) {
+      el.editor.select();
+      document.execCommand('copy');
+      showToast('Copied note to clipboard');
+    }
+  }
+
+  function exportActiveNote() {
+    const nb = getActiveNotebook();
+    const filename = (nb.title || 'marathi-note').replace(/[^a-z0-9\u0900-\u097F_-]+/gi, '_') + '.txt';
+    const blob = new Blob([nb.content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${filename}`);
+  }
+
   function initEvents() {
-    el.openSidebarBtn.addEventListener('click', openMobileSidebar);
-    el.closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+    el.toggleSidebarBtn.addEventListener('click', toggleSidebar);
+    el.closeSidebarBtn.addEventListener('click', () => {
+      if (isDesktop()) {
+        state.sidebarCollapsedDesktop = true;
+        applySidebarDesktopState();
+      } else {
+        closeMobileSidebar();
+      }
+    });
     el.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
 
     el.newNotebookBtn.addEventListener('click', createNotebook);
@@ -1046,12 +1275,17 @@
 
     el.titleInput.addEventListener('input', () => {
       handleSmartSpaceInput(el.titleInput);
-      handleEditorStateChange();
+      handleEditorStateChange(false);
     });
+    el.titleInput.addEventListener('focus', () => updateLivePreviewForCursor(el.titleInput));
 
+    el.editor.addEventListener('focus', () => {
+      state.activeEditorEl = el.editor;
+      updateLivePreviewForCursor(el.editor);
+    });
     el.editor.addEventListener('input', () => {
       handleSmartSpaceInput(el.editor);
-      handleEditorStateChange();
+      handleEditorStateChange(true);
     });
     el.editor.addEventListener('click', () => updateLivePreviewForCursor(el.editor));
     el.editor.addEventListener('keyup', () => updateLivePreviewForCursor(el.editor));
@@ -1063,10 +1297,28 @@
       showToast(state.marathiEnabled ? 'English → Marathi typing ON' : 'English typing mode');
     });
 
-    el.toggleInstantBtn.addEventListener('click', () => {
+    el.toggleLayoutBtn.addEventListener('click', () => {
+      const nb = getActiveNotebook();
+      if (nb && !state.a4Mode) {
+        nb.pages = [el.editor.value];
+      }
+      state.a4Mode = !state.a4Mode;
+      applyLayoutMode();
+      showToast(state.a4Mode ? 'A4 Page format enabled' : 'Full Width mode enabled');
+    });
+
+    el.addPageBtn.addEventListener('click', addA4Page);
+    el.bottomAddPageBtn.addEventListener('click', addA4Page);
+
+    const toggleInstant = () => {
       state.instantMode = !state.instantMode;
       updateTypingModeUI();
       showToast(state.instantMode ? 'Instant Keystroke mode enabled' : 'Smart Word mode enabled');
+    };
+    el.toggleInstantBtn.addEventListener('click', toggleInstant);
+    el.mobInstantBtn.addEventListener('click', () => {
+      toggleInstant();
+      el.moreActionsMenu.classList.add('hidden');
     });
 
     el.toggleThemeBtn.addEventListener('click', () => {
@@ -1075,24 +1327,37 @@
       showToast(state.darkMode ? 'Dark theme enabled' : 'Light theme enabled');
     });
 
-    el.fontDecBtn.addEventListener('click', () => {
+    const decFont = () => {
       if (state.fontSizeIdx > 0) {
         state.fontSizeIdx--;
         applyFontSize();
       }
-    });
-
-    el.fontIncBtn.addEventListener('click', () => {
+    };
+    const incFont = () => {
       if (state.fontSizeIdx < FONT_SIZES.length - 1) {
         state.fontSizeIdx++;
         applyFontSize();
+      }
+    };
+    el.fontDecBtn.addEventListener('click', decFont);
+    el.fontIncBtn.addEventListener('click', incFont);
+    el.mobFontDecBtn.addEventListener('click', decFont);
+    el.mobFontIncBtn.addEventListener('click', incFont);
+
+    el.moreActionsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      el.moreActionsMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!el.moreActionsMenu.contains(e.target) && e.target !== el.moreActionsBtn) {
+        el.moreActionsMenu.classList.add('hidden');
       }
     });
 
     document.querySelectorAll('.quick-symbol-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const sym = btn.getAttribute('data-symbol');
-        if (sym) insertTextAtCursor(el.editor, sym);
+        if (sym) insertTextAtCursor(state.activeEditorEl || el.editor, sym);
       });
     });
 
@@ -1106,39 +1371,29 @@
       }
     });
 
-    el.copyNoteBtn.addEventListener('click', async () => {
-      const text = el.editor.value;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          el.editor.select();
-          document.execCommand('copy');
-        }
-        showToast('Copied note to clipboard');
-      } catch (_) {
-        el.editor.select();
-        document.execCommand('copy');
-        showToast('Copied note to clipboard');
-      }
+    el.copyNoteBtn.addEventListener('click', copyActiveNote);
+    el.mobCopyBtn.addEventListener('click', () => {
+      copyActiveNote();
+      el.moreActionsMenu.classList.add('hidden');
     });
 
-    el.downloadNoteBtn.addEventListener('click', () => {
-      const nb = getActiveNotebook();
-      const filename = (nb.title || 'marathi-note').replace(/[^a-z0-9\u0900-\u097F_-]+/gi, '_') + '.txt';
-      const blob = new Blob([nb.content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Exported ${filename}`);
+    el.downloadNoteBtn.addEventListener('click', exportActiveNote);
+    el.mobExportBtn.addEventListener('click', () => {
+      exportActiveNote();
+      el.moreActionsMenu.classList.add('hidden');
+    });
+
+    el.printNoteBtn.addEventListener('click', () => window.print());
+    el.mobPrintBtn.addEventListener('click', () => {
+      el.moreActionsMenu.classList.add('hidden');
+      window.print();
     });
 
     el.openGuideBtn.addEventListener('click', () => el.guideModal.classList.add('modal-open'));
+    el.mobGuideBtn.addEventListener('click', () => {
+      el.moreActionsMenu.classList.add('hidden');
+      el.guideModal.classList.add('modal-open');
+    });
     el.closeGuideModalBtn.addEventListener('click', () => el.guideModal.classList.remove('modal-open'));
     el.guideModal.addEventListener('click', (e) => {
       if (e.target === el.guideModal) el.guideModal.classList.remove('modal-open');
@@ -1205,6 +1460,7 @@
     loadInitialNotebooks();
     initEvents();
     applyTheme();
+    applySidebarDesktopState();
     applyFontSize();
     updateTypingModeUI();
     renderSidebar();

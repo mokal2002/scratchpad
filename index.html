@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>MarathiPad — Real-Time English to Marathi Notepad</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
-    window.tailwind = window.tailwind || {}; window.tailwind.config = { darkMode: 'class' };
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = { darkMode: 'class' };
   </script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,25 +16,25 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased selection:bg-amber-200 selection:text-stone-900 dark:selection:bg-amber-500/30 dark:selection:text-amber-100 transition-colors duration-150">
-  <div id="app" class="flex h-screen w-screen overflow-hidden">
+  <div id="app" class="flex h-[100dvh] w-full overflow-hidden">
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" class="fixed inset-0 z-20 bg-stone-900/40 dark:bg-black/60 backdrop-blur-xs hidden md:hidden"></div>
 
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 flex w-72 flex-col border-r border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 transition-transform duration-200 -translate-x-full md:relative md:translate-x-0">
+    <!-- Collapsible Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 flex w-72 shrink-0 flex-col border-r border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 transition-all duration-200 -translate-x-full md:relative md:translate-x-0">
       <!-- Brand Header -->
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 px-4 py-3.5">
-        <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-600 text-white font-bold text-lg shadow-xs devanagari">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white font-bold text-lg shadow-xs devanagari">
             म
           </div>
-          <div>
-            <h1 class="text-sm font-bold tracking-tight text-stone-900 dark:text-stone-100">MarathiPad</h1>
-            <p class="text-[11px] text-stone-500 dark:text-stone-400">EN → मराठी Notepad</p>
+          <div class="min-w-0">
+            <h1 class="text-sm font-bold tracking-tight text-stone-900 dark:text-stone-100 truncate">MarathiPad</h1>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate">EN → मराठी Notepad</p>
           </div>
         </div>
-        <button id="close-sidebar-btn" type="button" class="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800 md:hidden" aria-label="Close sidebar">
-          <i data-lucide="x" class="h-4 w-4"></i>
+        <button id="close-sidebar-btn" type="button" class="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <i data-lucide="panel-left-close" class="h-4 w-4"></i>
         </button>
       </div>
 
@@ -88,99 +89,162 @@
     <!-- Main Workspace -->
     <main class="flex flex-1 flex-col min-w-0 bg-white dark:bg-stone-950">
       <!-- Top Bar -->
-      <header class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 px-4 py-2.5 bg-white dark:bg-stone-900">
-        <div class="flex items-center gap-2 min-w-0 flex-1">
-          <button id="open-sidebar-btn" type="button" class="rounded-lg p-1.5 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 md:hidden" aria-label="Open sidebar">
-            <i data-lucide="menu" class="h-5 w-5"></i>
+      <header class="flex items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 px-3 sm:px-4 py-2 bg-white dark:bg-stone-900 no-print">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+          <button id="toggle-sidebar-btn" type="button" class="shrink-0 rounded-lg p-2 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Toggle sidebar" title="Toggle sidebar">
+            <i data-lucide="panel-left" class="h-4 w-4 sm:h-5 sm:w-5"></i>
           </button>
-          <input id="notebook-title-input" type="text" value="Untitled Notebook" placeholder="Notebook title..." class="w-full max-w-md truncate rounded-lg border border-transparent px-2 py-1 text-base font-semibold text-stone-900 dark:text-stone-100 hover:border-stone-200 dark:hover:border-stone-700 focus:border-amber-500 focus:bg-stone-50 dark:focus:bg-stone-800 focus:outline-none bg-transparent devanagari" />
+          <input id="notebook-title-input" type="text" value="Untitled Notebook" placeholder="Notebook title..." class="w-full min-w-0 truncate rounded-lg border border-transparent px-2 py-1 text-base font-semibold text-stone-900 dark:text-stone-100 hover:border-stone-200 dark:hover:border-stone-700 focus:border-amber-500 focus:bg-stone-50 dark:focus:bg-stone-800 focus:outline-none bg-transparent devanagari" />
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap">
+        <!-- Primary Controls (Always visible, mobile-friendly) -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <!-- Marathi Transliteration Toggle -->
-          <button id="toggle-marathi-btn" type="button" class="flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-900/60" title="Toggle English to Marathi typing (Ctrl+M)">
+          <button id="toggle-marathi-btn" type="button" class="flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-2 sm:px-2.5 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-900/60" title="Toggle English to Marathi typing (Ctrl+M)">
             <span class="inline-block h-2 w-2 rounded-full bg-amber-600 dark:bg-amber-400" id="marathi-status-dot"></span>
-            <span id="marathi-mode-label">EN → मराठी: ON</span>
+            <span id="marathi-mode-label" class="hidden xs:inline sm:inline">EN → मराठी: ON</span>
+            <span id="marathi-mode-short" class="xs:hidden sm:hidden">मराठी</span>
           </button>
 
-          <!-- Instant vs Word Mode -->
-          <button id="toggle-instant-btn" type="button" class="hidden sm:flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Switch between Smart Word conversion (on Space) and Instant Keystroke conversion">
+          <!-- Layout Mode Toggle: Full Width vs A4 Pages -->
+          <button id="toggle-layout-btn" type="button" class="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 sm:px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Switch between Full Width and A4 Page format">
+            <i data-lucide="file-text" class="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"></i>
+            <span id="layout-mode-label" class="hidden sm:inline">Full Width</span>
+          </button>
+
+          <!-- Add Page Button (shown in A4 mode or clicks switch to A4 + add page) -->
+          <button id="add-page-btn" type="button" class="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 sm:px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Add a new A4 page">
+            <i data-lucide="file-plus" class="h-3.5 w-3.5"></i>
+            <span class="hidden md:inline">Add Page</span>
+          </button>
+
+          <!-- Instant vs Word Mode (Desktop) -->
+          <button id="toggle-instant-btn" type="button" class="hidden lg:flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Switch between Smart Word conversion (on Space) and Instant Keystroke conversion">
             <i data-lucide="zap" class="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"></i>
             <span id="instant-mode-label">Smart Word</span>
           </button>
 
-          <!-- Font Size Controls -->
-          <div class="hidden md:flex items-center rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 overflow-hidden">
+          <!-- Font Size Controls (Desktop) -->
+          <div class="hidden lg:flex items-center rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 overflow-hidden">
             <button id="font-dec-btn" type="button" class="px-2 py-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700" title="Decrease font size">A-</button>
             <button id="font-inc-btn" type="button" class="border-l border-stone-200 dark:border-stone-700 px-2 py-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700" title="Increase font size">A+</button>
           </div>
 
           <!-- Dark Theme Toggle -->
-          <button id="toggle-theme-btn" type="button" class="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Toggle Dark / Light Theme">
+          <button id="toggle-theme-btn" type="button" class="flex items-center justify-center rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Toggle Dark / Light Theme">
             <i data-lucide="moon" id="theme-icon-moon" class="h-3.5 w-3.5"></i>
             <i data-lucide="sun" id="theme-icon-sun" class="h-3.5 w-3.5 hidden text-amber-400"></i>
           </button>
 
-          <!-- Cheat Sheet -->
-          <button id="open-guide-btn" type="button" class="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Marathi typing guide">
+          <!-- More Menu on Mobile / Direct Buttons on Desktop -->
+          <div class="relative">
+            <button id="more-actions-btn" type="button" class="flex lg:hidden items-center justify-center rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" aria-label="More options">
+              <i data-lucide="more-vertical" class="h-4 w-4"></i>
+            </button>
+            <div id="more-actions-menu" class="hidden absolute right-0 mt-1.5 w-48 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-1.5 shadow-lg z-40 space-y-1">
+              <button id="mob-instant-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                <i data-lucide="zap" class="h-3.5 w-3.5 text-amber-600"></i>
+                <span id="mob-instant-label">Mode: Smart Word</span>
+              </button>
+              <div class="flex items-center justify-between px-2.5 py-1.5">
+                <span class="text-xs text-stone-500 dark:text-stone-400">Font Size</span>
+                <div class="flex gap-1">
+                  <button id="mob-font-dec-btn" type="button" class="rounded border border-stone-200 dark:border-stone-700 px-2 py-0.5 text-xs">A-</button>
+                  <button id="mob-font-inc-btn" type="button" class="rounded border border-stone-200 dark:border-stone-700 px-2 py-0.5 text-xs">A+</button>
+                </div>
+              </div>
+              <button id="mob-guide-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                <i data-lucide="keyboard" class="h-3.5 w-3.5"></i>
+                <span>Typing Guide</span>
+              </button>
+              <button id="mob-copy-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+                <span>Copy Text</span>
+              </button>
+              <button id="mob-export-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                <i data-lucide="download" class="h-3.5 w-3.5"></i>
+                <span>Export .txt</span>
+              </button>
+              <button id="mob-print-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                <i data-lucide="printer" class="h-3.5 w-3.5"></i>
+                <span>Print / A4 PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="open-guide-btn" type="button" class="hidden lg:flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Marathi typing guide">
             <i data-lucide="keyboard" class="h-3.5 w-3.5"></i>
-            <span class="hidden sm:inline">Guide</span>
+            <span>Guide</span>
           </button>
 
-          <!-- Copy -->
-          <button id="copy-note-btn" type="button" class="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Copy note text">
+          <button id="copy-note-btn" type="button" class="hidden lg:flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Copy note text">
             <i data-lucide="copy" class="h-3.5 w-3.5"></i>
-            <span class="hidden sm:inline">Copy</span>
+            <span>Copy</span>
           </button>
 
-          <!-- Download -->
-          <button id="download-note-btn" type="button" class="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Download as .txt">
+          <button id="download-note-btn" type="button" class="hidden lg:flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Download as .txt">
             <i data-lucide="download" class="h-3.5 w-3.5"></i>
-            <span class="hidden sm:inline">Export</span>
+            <span>Export</span>
+          </button>
+
+          <button id="print-note-btn" type="button" class="hidden lg:flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Print or Save as A4 PDF">
+            <i data-lucide="printer" class="h-3.5 w-3.5"></i>
+            <span>Print</span>
           </button>
         </div>
       </header>
 
       <!-- Live Transliteration Bar -->
-      <div id="translit-bar" class="flex items-center justify-between gap-3 border-b border-amber-100 dark:border-stone-800 bg-amber-50/60 dark:bg-stone-900/70 px-4 py-1.5 text-xs">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <span class="shrink-0 font-medium text-amber-800 dark:text-amber-400">Live Preview:</span>
-          <span id="live-word-buffer" class="rounded-md bg-white dark:bg-stone-800 px-2 py-0.5 font-mono text-stone-600 dark:text-stone-300 border border-amber-200 dark:border-stone-700">type in English...</span>
+      <div id="translit-bar" class="flex items-center justify-between gap-2 border-b border-amber-100 dark:border-stone-800 bg-amber-50/60 dark:bg-stone-900/70 px-3 sm:px-4 py-1.5 text-xs no-print">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
+          <span class="shrink-0 font-medium text-amber-800 dark:text-amber-400">Preview:</span>
+          <span id="live-word-buffer" class="shrink-0 rounded-md bg-white dark:bg-stone-800 px-2 py-0.5 font-mono text-stone-600 dark:text-stone-300 border border-amber-200 dark:border-stone-700">type in English...</span>
           <i data-lucide="arrow-right" class="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"></i>
-          <div id="suggestion-chips" class="flex items-center gap-1.5">
+          <div id="suggestion-chips" class="flex items-center gap-1.5 shrink-0">
             <span class="rounded-md bg-amber-100/80 dark:bg-amber-900/40 px-2 py-0.5 font-medium text-amber-950 dark:text-amber-200 devanagari">मराठी</span>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <div class="hidden sm:flex items-center gap-1" title="Quick insert Marathi symbols">
-            <button type="button" class="quick-symbol-btn rounded border border-amber-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-1.5 py-0.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-amber-100 dark:hover:bg-stone-700 devanagari" data-symbol="।">।</button>
-            <button type="button" class="quick-symbol-btn rounded border border-amber-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-1.5 py-0.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-amber-100 dark:hover:bg-stone-700 devanagari" data-symbol="॥">॥</button>
-            <button type="button" class="quick-symbol-btn rounded border border-amber-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-1.5 py-0.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-amber-100 dark:hover:bg-stone-700 devanagari" data-symbol="ॐ">ॐ</button>
-            <button type="button" class="quick-symbol-btn rounded border border-amber-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-1.5 py-0.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-amber-100 dark:hover:bg-stone-700" data-symbol="₹">₹</button>
-          </div>
-          <span class="hidden lg:inline text-[11px] text-amber-700 dark:text-stone-400"><kbd class="rounded border border-amber-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-1 font-mono">Space</kbd> convert • <kbd class="rounded border border-amber-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-1 font-mono">Ctrl+M</kbd> toggle</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" class="quick-symbol-btn rounded border border-amber-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-1.5 py-0.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-amber-100 dark:hover:bg-stone-700 devanagari" data-symbol="।">।</button>
+          <button type="button" class="quick-symbol-btn rounded border border-amber-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-1.5 py-0.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-amber-100 dark:hover:bg-stone-700 devanagari" data-symbol="॥">॥</button>
+          <button type="button" class="quick-symbol-btn hidden sm:inline-block rounded border border-amber-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-1.5 py-0.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-amber-100 dark:hover:bg-stone-700 devanagari" data-symbol="ॐ">ॐ</button>
+          <button type="button" class="quick-symbol-btn hidden sm:inline-block rounded border border-amber-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-1.5 py-0.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-amber-100 dark:hover:bg-stone-700" data-symbol="₹">₹</button>
         </div>
       </div>
 
-      <!-- Editor Canvas -->
-      <div class="relative flex-1 overflow-y-auto bg-stone-50/40 dark:bg-stone-950">
-        <div class="mx-auto flex h-full max-w-4xl flex-col px-4 py-6 sm:px-8">
+      <!-- Editor Canvas (Full Width OR A4 Pages) -->
+      <div id="editor-scroll-container" class="relative flex-1 overflow-y-auto bg-stone-50/40 dark:bg-stone-950">
+        <!-- Full Width Mode Container -->
+        <div id="fullwidth-container" class="flex h-full w-full flex-col px-4 py-4 sm:px-6 sm:py-5">
           <textarea id="note-editor" spellcheck="false" placeholder="Start typing in English (e.g. 'namaskar, mi marathi madhe lihit aahe') and press Space to convert automatically into मराठी..." class="flex-1 w-full resize-none bg-transparent text-base sm:text-lg leading-relaxed text-stone-800 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none devanagari"></textarea>
+        </div>
+
+        <!-- A4 Pages Mode Container -->
+        <div id="a4-pages-container" class="hidden flex-col items-center gap-6 px-3 py-5 sm:px-6 sm:py-8">
+          <div id="a4-pages-list" class="flex w-full flex-col items-center gap-6">
+            <!-- A4 pages rendered by app.js -->
+          </div>
+          <button id="bottom-add-page-btn" type="button" class="no-print flex items-center gap-2 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-900/80 px-5 py-2.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-400 transition">
+            <i data-lucide="file-plus" class="h-4 w-4"></i>
+            <span>Add New A4 Page</span>
+          </button>
         </div>
       </div>
 
       <!-- Status Footer -->
-      <footer class="flex items-center justify-between border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-2 text-[11px] text-stone-500 dark:text-stone-400">
-        <div class="flex items-center gap-3">
-          <span id="save-status">Saved locally</span>
+      <footer class="flex items-center justify-between border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 sm:px-4 py-2 text-[11px] text-stone-500 dark:text-stone-400 no-print">
+        <div class="flex items-center gap-2 sm:gap-3 truncate">
+          <span id="save-status" class="truncate">Saved locally</span>
           <span>•</span>
-          <span id="word-count">0 words</span>
+          <span id="word-count" class="shrink-0">0 words</span>
           <span class="hidden sm:inline">•</span>
-          <span id="char-count" class="hidden sm:inline">0 characters</span>
+          <span id="char-count" class="hidden sm:inline shrink-0">0 characters</span>
           <span class="hidden md:inline">•</span>
-          <span id="read-time" class="hidden md:inline">0 min read</span>
+          <span id="page-count-footer" class="hidden md:inline shrink-0">1 page</span>
+          <span class="hidden lg:inline">•</span>
+          <span id="read-time" class="hidden lg:inline shrink-0">1 min read</span>
         </div>
-        <div id="last-updated-label">Just now</div>
+        <div id="last-updated-label" class="shrink-0">Just now</div>
       </footer>
     </main>
   </div>
@@ -275,7 +339,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-200 rounded-xl bg-stone-900 dark:bg-stone-800 dark:border dark:border-stone-700 px-4 py-2.5 text-xs font-medium text-white shadow-lg"></div>
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-200 rounded-xl bg-stone-900 dark:bg-stone-800 dark:border dark:border-stone-700 px-4 py-2.5 text-xs font-medium text-white shadow-lg no-print"></div>
 
   <script src="app.js"></script>
 </body>
