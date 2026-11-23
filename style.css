@@ -1,0 +1,78 @@
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-devanagari: 'Noto Sans Devanagari', 'Inter', sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+.devanagari {
+  font-family: var(--font-devanagari);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #44403c;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #57534e;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Notebook item active state */
+.notebook-item.active {
+  background-color: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.notebook-item.active .notebook-title {
+  color: #78350f;
+}
+
+html.dark .notebook-item.active {
+  background-color: rgba(217, 119, 6, 0.18);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+html.dark .notebook-item.active .notebook-title {
+  color: #fde68a;
+}
+
+/* Modal open helper */
+.modal-open {
+  display: flex !important;
+}
+
+/* Toast visible state */
+.toast-visible {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
