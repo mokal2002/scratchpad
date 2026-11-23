@@ -101,7 +101,39 @@
     sang: ['संग'],
     ang: ['अंग'],
     ganga: ['गंगा'],
-    mangal: ['मंगल']
+    mangal: ['मंगल'],
+    computer: ['कॉम्प्युटर', 'कंप्युटर'],
+    laptop: ['लॅपटॉप'],
+    mobile: ['मोबाईल'],
+    phone: ['फोन'],
+    internet: ['इंटरनेट'],
+    website: ['वेबसाईट'],
+    email: ['ईमेल'],
+    github: ['गिटहब'],
+    software: ['सॉफ्टवेअर'],
+    hardware: ['हार्डवेअर'],
+    college: ['कॉलेज'],
+    school: ['स्कूल'],
+    office: ['ऑफिस'],
+    station: ['स्टेशन'],
+    doctor: ['डॉक्टर'],
+    engineer: ['इंजिनिअर'],
+    student: ['स्टुडंट'],
+    teacher: ['टीचर'],
+    video: ['व्हिडिओ'],
+    photo: ['फोटो'],
+    camera: ['कॅमेरा'],
+    keyboard: ['कीबोर्ड'],
+    screen: ['स्क्रीन'],
+    system: ['सिस्टम'],
+    number: ['नंबर'],
+    time: ['टाईम'],
+    file: ['फाईल'],
+    page: ['पेज'],
+    note: ['नोट'],
+    notebook: ['नोटबुक'],
+    rahato: ['राहतो'],
+    rahto: ['राहतो']
   };
 
   const INDEPENDENT_VOWELS = [
@@ -128,7 +160,7 @@
     ['th', 'थ'], ['dh', 'ध'],
     ['ph', 'फ'], ['bh', 'भ'],
     ['sh', 'श'], ['Sh', 'ष'],
-    ['k', 'क'], ['g', 'ग'], ['c', 'च'], ['j', 'ज'],
+    ['k', 'क'], ['g', 'ग'], ['c', 'क'], ['j', 'ज'],
     ['T', 'ट'], ['D', 'ड'], ['N', 'ण'],
     ['t', 'त'], ['d', 'द'], ['n', 'न'],
     ['p', 'प'], ['f', 'फ'], ['b', 'ब'], ['m', 'म'],
@@ -220,6 +252,30 @@
     return out;
   }
 
+  const translitCache = new Map();
+  let remoteFetchTimer = null;
+
+  async function fetchGoogleMarathiCandidates(word) {
+    const clean = word.trim();
+    if (!clean || !/^[A-Za-z]+$/.test(clean)) return null;
+    if (translitCache.has(clean)) return translitCache.get(clean);
+
+    try {
+      const url = `https://inputtools.google.com/request?text=${encodeURIComponent(clean)}&itc=mr-t-i0-und&num=5&cp=0&cs=1&ie=utf-8&oe=utf-8`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data && data[0] === 'SUCCESS' && Array.isArray(data[1]) && data[1][0] && Array.isArray(data[1][0][1])) {
+        const list = data[1][0][1].filter(Boolean);
+        if (list.length > 0) {
+          translitCache.set(clean, list);
+          return list;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   function getMarathiCandidates(word) {
     if (!word) return [];
     const clean = word.trim();
@@ -227,10 +283,20 @@
     const lower = clean.toLowerCase();
     const candidates = [];
 
+    if (translitCache.has(clean)) {
+      translitCache.get(clean).forEach((w) => {
+        if (!candidates.includes(w)) candidates.push(w);
+      });
+    }
+
     if (COMMON_WORDS[clean]) {
-      candidates.push(...COMMON_WORDS[clean]);
+      COMMON_WORDS[clean].forEach((w) => {
+        if (!candidates.includes(w)) candidates.push(w);
+      });
     } else if (COMMON_WORDS[lower]) {
-      candidates.push(...COMMON_WORDS[lower]);
+      COMMON_WORDS[lower].forEach((w) => {
+        if (!candidates.includes(w)) candidates.push(w);
+      });
     }
 
     const phonetic = transliteratePhonetic(clean);
@@ -830,6 +896,19 @@
       });
       el.suggestionChips.appendChild(btn);
     });
+
+    if (/^[A-Za-z]+$/.test(word) && !translitCache.has(word)) {
+      clearTimeout(remoteFetchTimer);
+      remoteFetchTimer = setTimeout(async () => {
+        const remote = await fetchGoogleMarathiCandidates(word);
+        if (remote) {
+          const currentBounds = getCurrentLatinWordBounds(targetEl);
+          if (currentBounds.word === word) {
+            updateLivePreviewForCursor(targetEl);
+          }
+        }
+      }, 110);
+    }
   }
 
   function handleSmartSpaceInput(targetEl, syncCallback) {
@@ -852,9 +931,31 @@
           const candidates = getMarathiCandidates(word);
           if (candidates.length > 0) {
             const suffix = triggerChar === '.' && word.length > 1 ? '।' : (triggerChar === '\u00A0' ? ' ' : triggerChar);
-            replaceWordRange(targetEl, start, pos, candidates[0], suffix);
+            const chosen = candidates[0];
+            replaceWordRange(targetEl, start, pos, chosen, suffix);
             if (syncCallback) syncCallback();
             updateLivePreviewForCursor(targetEl);
+
+            if (/^[A-Za-z]+$/.test(word) && !translitCache.has(word) && !COMMON_WORDS[word.toLowerCase()]) {
+              fetchGoogleMarathiCandidates(word).then((remote) => {
+                if (remote && remote[0] && remote[0] !== chosen) {
+                  const expectedSegment = chosen + suffix;
+                  const currentVal = targetEl.value;
+                  if (currentVal.slice(start, start + expectedSegment.length) === expectedSegment) {
+                    const prevCursor = targetEl.selectionStart || 0;
+                    targetEl.value =
+                      currentVal.slice(0, start) +
+                      remote[0] +
+                      suffix +
+                      currentVal.slice(start + expectedSegment.length);
+                    const delta = remote[0].length - chosen.length;
+                    targetEl.setSelectionRange(prevCursor + delta, prevCursor + delta);
+                    if (syncCallback) syncCallback();
+                    handleEditorStateChange(!state.a4Mode);
+                  }
+                }
+              });
+            }
             return;
           }
         }
