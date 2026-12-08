@@ -319,16 +319,11 @@
   // =========================================================================
   const STORAGE_KEY_NOTEBOOKS = 'marathipad_notebooks_v1';
   const STORAGE_KEY_ACTIVE_ID = 'marathipad_active_id_v1';
-  const STORAGE_KEY_GH_TOKEN = 'marathipad_gh_token_v1';
-  const STORAGE_KEY_GH_GIST_ID = 'marathipad_gh_gist_id_v1';
   const STORAGE_KEY_THEME = 'marathipad_theme_v1';
   const STORAGE_KEY_FONT_SIZE = 'marathipad_fontsize_v1';
   const STORAGE_KEY_FONT_FAMILY = 'marathipad_fontfamily_v1';
   const STORAGE_KEY_LAYOUT = 'marathipad_layout_v1';
   const STORAGE_KEY_SIDEBAR_COLLAPSED = 'marathipad_sidebar_collapsed_v1';
-  const GIST_FILENAME = 'marathipad-notebooks.json';
-  const GIST_DESCRIPTION = 'MarathiPad Notebooks History (Auto-synced)';
-
   function safeStorageGet(key, fallback = null) {
     try {
       const val = localStorage.getItem(key);
@@ -347,9 +342,10 @@
     }
   }
 
-  function safeStorageRemove(key) {
+  function removeLegacyGitHubSettings() {
     try {
-      localStorage.removeItem(key);
+      localStorage.removeItem('marathipad_gh_token_v1');
+      localStorage.removeItem('marathipad_gh_gist_id_v1');
     } catch (_) {}
   }
 
@@ -414,12 +410,7 @@
     fontSize: safeStorageGet(STORAGE_KEY_FONT_SIZE, '18px'),
     fontFamily: safeStorageGet(STORAGE_KEY_FONT_FAMILY, 'Noto Sans Devanagari, Inter, sans-serif'),
     searchQuery: '',
-    pendingDeleteId: null,
-    ghToken: safeStorageGet(STORAGE_KEY_GH_TOKEN, ''),
-    ghGistId: safeStorageGet(STORAGE_KEY_GH_GIST_ID, ''),
-    ghUser: null,
-    isSyncing: false,
-    syncTimer: null
+    pendingDeleteId: null
   };
 
   function normalizeNotebook(nb) {
@@ -464,10 +455,16 @@
   }
 
   function persistNotebooksLocally() {
-    safeStorageSet(STORAGE_KEY_NOTEBOOKS, JSON.stringify(state.notebooks));
+    let saved = safeStorageSet(STORAGE_KEY_NOTEBOOKS, JSON.stringify(state.notebooks));
     if (state.activeId) {
-      safeStorageSet(STORAGE_KEY_ACTIVE_ID, state.activeId);
+      saved = safeStorageSet(STORAGE_KEY_ACTIVE_ID, state.activeId) && saved;
     }
+    if (el.saveStatus) {
+      el.saveStatus.textContent = saved ? 'Saved locally' : 'Local save failed';
+      el.saveStatus.classList.toggle('text-red-600', !saved);
+      el.saveStatus.classList.toggle('dark:text-red-400', !saved);
+    }
+    return saved;
   }
 
   function getActiveNotebook() {
@@ -531,22 +528,6 @@
     openGuideBtn: document.getElementById('open-guide-btn'),
     guideModal: document.getElementById('guide-modal'),
     closeGuideModalBtn: document.getElementById('close-guide-modal-btn'),
-    openGithubModalBtn: document.getElementById('open-github-modal-btn'),
-    githubModal: document.getElementById('github-modal'),
-    closeGithubModalBtn: document.getElementById('close-github-modal-btn'),
-    ghTokenInput: document.getElementById('gh-token-input'),
-    saveGhTokenBtn: document.getElementById('save-gh-token-btn'),
-    ghModalFeedback: document.getElementById('gh-modal-feedback'),
-    ghConnectedSection: document.getElementById('gh-connected-section'),
-    ghHistoryList: document.getElementById('gh-history-list'),
-    pullFromGhBtn: document.getElementById('pull-from-gh-btn'),
-    disconnectGhBtn: document.getElementById('disconnect-gh-btn'),
-    ghAvatarWrap: document.getElementById('gh-avatar-wrap'),
-    ghUserLabel: document.getElementById('gh-user-label'),
-    ghSyncLabel: document.getElementById('gh-sync-label'),
-    ghQuickActions: document.getElementById('gh-quick-actions'),
-    syncNowBtn: document.getElementById('sync-now-btn'),
-    viewHistoryBtn: document.getElementById('view-history-btn'),
     deleteModal: document.getElementById('delete-modal'),
     deleteModalText: document.getElementById('delete-modal-text'),
     cancelDeleteBtn: document.getElementById('cancel-delete-btn'),
@@ -667,6 +648,7 @@
 
       const ed = document.createElement('div');
       ed.contentEditable = 'true';
+      ed.lang = 'mr';
       ed.spellcheck = false;
       ed.className =
         'a4-page-editor rich-editor flex-1 w-full bg-transparent leading-relaxed text-stone-800 dark:text-stone-100 focus:outline-none devanagari';
@@ -720,7 +702,6 @@
     applyLayoutMode();
     updateCounts(nb.content);
     renderSidebar();
-    scheduleGitHubSync();
     const editors = el.a4PagesList.querySelectorAll('.a4-page-editor');
     const lastEd = editors[editors.length - 1];
     if (lastEd) {
@@ -740,7 +721,6 @@
     renderA4Pages();
     updateCounts(nb.content);
     renderSidebar();
-    scheduleGitHubSync();
     showToast('Page removed');
   }
 
@@ -1128,7 +1108,6 @@
     renderActiveNotebook();
     el.titleInput.focus();
     el.titleInput.select();
-    scheduleGitHubSync();
     closeMobileSidebar();
     showToast('New notebook created');
   }
@@ -1139,7 +1118,6 @@
     nb.pinned = !nb.pinned;
     persistNotebooksLocally();
     renderSidebar();
-    scheduleGitHubSync();
     showToast(nb.pinned ? 'Notebook pinned' : 'Notebook unpinned');
   }
 
@@ -1157,7 +1135,7 @@
     }
     state.pendingDeleteId = id;
     const nb = state.notebooks.find((n) => n.id === id);
-    el.deleteModalText.textContent = `Delete "${nb?.title || 'Untitled Notebook'}"? Synced versions remain in your GitHub Gist history.`;
+    el.deleteModalText.textContent = `Delete "${nb?.title || 'Untitled Notebook'}"? This cannot be undone.`;
     el.deleteModal.classList.add('modal-open');
   }
 
@@ -1172,7 +1150,6 @@
     persistNotebooksLocally();
     renderSidebar();
     renderActiveNotebook();
-    scheduleGitHubSync();
     showToast('Notebook deleted');
   }
 
@@ -1187,246 +1164,12 @@
     nb.updatedAt = new Date().toISOString();
     persistNotebooksLocally();
     updateCounts(nb.content);
-    el.saveStatus.textContent = 'Saved locally';
     el.lastUpdatedLabel.textContent = 'Updated Just now';
     renderSidebar();
-    scheduleGitHubSync();
   }
 
   // =========================================================================
-  // 7. GitHub Gist Sync & Revision History
-  // =========================================================================
-  async function githubFetch(url, options = {}) {
-    if (!state.ghToken) {
-      throw new Error('No GitHub token configured');
-    }
-    const headers = {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${state.ghToken}`,
-      ...(options.headers || {})
-    };
-    const res = await fetch(url, { ...options, headers });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.message || `GitHub API error (${res.status})`);
-    }
-    return res.json();
-  }
-
-  async function verifyGitHubConnection(showFeedback = false) {
-    if (!state.ghToken) {
-      updateGitHubSidebarUI();
-      return false;
-    }
-    try {
-      const user = await githubFetch('https://api.github.com/user');
-      state.ghUser = user;
-      if (!state.ghGistId) {
-        await findOrCreateGist();
-      }
-      updateGitHubSidebarUI();
-      if (showFeedback) {
-        showGitHubFeedback(`Connected as @${user.login}`, false);
-      }
-      await loadGitHubHistory();
-      return true;
-    } catch (err) {
-      state.ghUser = null;
-      updateGitHubSidebarUI();
-      if (showFeedback) {
-        showGitHubFeedback(err.message || 'Failed to connect to GitHub', true);
-      }
-      return false;
-    }
-  }
-
-  async function findOrCreateGist() {
-    const gists = await githubFetch('https://api.github.com/gists?per_page=50');
-    const existing = gists.find(
-      (g) => g.files && Object.prototype.hasOwnProperty.call(g.files, GIST_FILENAME)
-    );
-    if (existing) {
-      state.ghGistId = existing.id;
-      safeStorageSet(STORAGE_KEY_GH_GIST_ID, existing.id);
-      return existing.id;
-    }
-
-    const created = await githubFetch('https://api.github.com/gists', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        description: GIST_DESCRIPTION,
-        public: false,
-        files: {
-          [GIST_FILENAME]: {
-            content: JSON.stringify(
-              {
-                app: 'MarathiPad',
-                syncedAt: new Date().toISOString(),
-                notebooks: state.notebooks
-              },
-              null,
-              2
-            )
-          }
-        }
-      })
-    });
-    state.ghGistId = created.id;
-    safeStorageSet(STORAGE_KEY_GH_GIST_ID, created.id);
-    return created.id;
-  }
-
-  async function syncToGitHub(silent = false) {
-    if (!state.ghToken || state.isSyncing) return;
-    state.isSyncing = true;
-    el.ghSyncLabel.textContent = 'Syncing to GitHub...';
-    el.saveStatus.textContent = 'Syncing...';
-
-    try {
-      if (!state.ghGistId) {
-        await findOrCreateGist();
-      }
-      await githubFetch(`https://api.github.com/gists/${state.ghGistId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          description: GIST_DESCRIPTION,
-          files: {
-            [GIST_FILENAME]: {
-              content: JSON.stringify(
-                {
-                  app: 'MarathiPad',
-                  syncedAt: new Date().toISOString(),
-                  notebooks: state.notebooks
-                },
-                null,
-                2
-              )
-            }
-          }
-        })
-      });
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      el.ghSyncLabel.textContent = `Synced at ${timeStr}`;
-      el.saveStatus.textContent = 'Synced to GitHub';
-      if (!silent) showToast('Notebooks synced to GitHub');
-      if (el.githubModal.classList.contains('modal-open')) {
-        await loadGitHubHistory();
-      }
-    } catch (err) {
-      el.ghSyncLabel.textContent = 'Sync failed';
-      el.saveStatus.textContent = 'Saved locally (sync error)';
-      if (!silent) showToast(err.message || 'GitHub sync failed');
-    } finally {
-      state.isSyncing = false;
-    }
-  }
-
-  async function pullFromGitHub(versionUrl = null) {
-    if (!state.ghToken || !state.ghGistId) return;
-    try {
-      const targetUrl = versionUrl || `https://api.github.com/gists/${state.ghGistId}`;
-      const gist = await githubFetch(targetUrl);
-      const file = gist.files && gist.files[GIST_FILENAME];
-      if (!file || !file.content) {
-        throw new Error('No notebook data found in Gist');
-      }
-      const parsed = JSON.parse(file.content);
-      if (Array.isArray(parsed.notebooks) && parsed.notebooks.length > 0) {
-        state.notebooks = parsed.notebooks.map(normalizeNotebook);
-        state.activeId = state.notebooks[0].id;
-        persistNotebooksLocally();
-        renderSidebar();
-        renderActiveNotebook();
-        showToast(versionUrl ? 'Restored version from GitHub history' : 'Pulled notebooks from GitHub');
-        el.githubModal.classList.remove('modal-open');
-      }
-    } catch (err) {
-      showToast(err.message || 'Failed to pull from GitHub');
-    }
-  }
-
-  async function loadGitHubHistory() {
-    if (!state.ghToken || !state.ghGistId) return;
-    el.ghHistoryList.innerHTML = '<p class="text-xs text-stone-400">Loading GitHub commit history...</p>';
-    try {
-      const commits = await githubFetch(`https://api.github.com/gists/${state.ghGistId}/commits?per_page=15`);
-      el.ghHistoryList.innerHTML = '';
-      if (!Array.isArray(commits) || commits.length === 0) {
-        el.ghHistoryList.innerHTML = '<p class="text-xs text-stone-400">No revision history yet.</p>';
-        return;
-      }
-
-      commits.forEach((c, idx) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 px-3 py-2';
-
-        const left = document.createElement('div');
-        left.className = 'min-w-0';
-        const dateStr = new Date(c.committed_at).toLocaleString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-        left.innerHTML = `
-          <p class="text-xs font-medium text-stone-800 dark:text-stone-100">${idx === 0 ? 'Latest Snapshot' : 'Snapshot #' + (commits.length - idx)}</p>
-          <p class="text-[11px] text-stone-500 dark:text-stone-400">${dateStr} • ${c.version.slice(0, 7)}</p>
-        `;
-
-        const restoreBtn = document.createElement('button');
-        restoreBtn.type = 'button';
-        restoreBtn.className = 'shrink-0 rounded-lg border border-stone-200 dark:border-stone-600 bg-white dark:bg-stone-700 px-2.5 py-1 text-[11px] font-medium text-stone-700 dark:text-stone-200 hover:bg-amber-50 dark:hover:bg-amber-900/40 hover:border-amber-300';
-        restoreBtn.textContent = 'Restore';
-        restoreBtn.addEventListener('click', () => {
-          pullFromGitHub(`https://api.github.com/gists/${state.ghGistId}/${c.version}`);
-        });
-
-        row.appendChild(left);
-        row.appendChild(restoreBtn);
-        el.ghHistoryList.appendChild(row);
-      });
-    } catch (err) {
-      el.ghHistoryList.innerHTML = `<p class="text-xs text-red-500">${err.message}</p>`;
-    }
-  }
-
-  function scheduleGitHubSync() {
-    if (!state.ghToken) return;
-    clearTimeout(state.syncTimer);
-    state.syncTimer = setTimeout(() => {
-      syncToGitHub(true);
-    }, 2500);
-  }
-
-  function updateGitHubSidebarUI() {
-    if (state.ghUser) {
-      el.ghUserLabel.textContent = `@${state.ghUser.login}`;
-      el.ghSyncLabel.textContent = 'Connected to GitHub Gist';
-      el.ghAvatarWrap.innerHTML = `<img src="${state.ghUser.avatar_url}" alt="${state.ghUser.login}" class="h-7 w-7 rounded-full object-cover" />`;
-      el.openGithubModalBtn.textContent = 'Manage';
-      el.ghQuickActions.classList.remove('hidden');
-      el.ghConnectedSection.classList.remove('hidden');
-    } else {
-      el.ghUserLabel.textContent = 'GitHub Not Connected';
-      el.ghSyncLabel.textContent = 'Local storage only';
-      el.ghAvatarWrap.innerHTML = '<i data-lucide="github" class="h-4 w-4"></i>';
-      el.openGithubModalBtn.textContent = 'Setup';
-      el.ghQuickActions.classList.add('hidden');
-      el.ghConnectedSection.classList.add('hidden');
-      if (window.lucide) window.lucide.createIcons();
-    }
-  }
-
-  function showGitHubFeedback(msg, isError) {
-    el.ghModalFeedback.textContent = msg;
-    el.ghModalFeedback.className = `text-xs ${isError ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`;
-    el.ghModalFeedback.classList.remove('hidden');
-  }
-
-  // =========================================================================
-  // 8. Sidebar Toggle, Formatting, Copy/Export & Event Listeners
+  // 7. Sidebar Toggle, Formatting, Copy/Export & Event Listeners
   // =========================================================================
   function isDesktop() {
     return window.innerWidth >= 768;
@@ -1536,6 +1279,8 @@
     document.querySelectorAll('.fmt-btn[data-cmd]').forEach((btn) => {
       btn.addEventListener('mousedown', (e) => {
         e.preventDefault();
+      });
+      btn.addEventListener('click', () => {
         execFormatCommand(btn.getAttribute('data-cmd'));
       });
     });
@@ -1665,52 +1410,13 @@
       }
     });
 
-    const openGhModal = () => {
-      el.ghTokenInput.value = state.ghToken || '';
-      el.ghModalFeedback.classList.add('hidden');
-      el.githubModal.classList.add('modal-open');
-      if (state.ghUser) loadGitHubHistory();
-    };
-    el.openGithubModalBtn.addEventListener('click', openGhModal);
-    el.viewHistoryBtn.addEventListener('click', openGhModal);
-    el.closeGithubModalBtn.addEventListener('click', () => el.githubModal.classList.remove('modal-open'));
-    el.githubModal.addEventListener('click', (e) => {
-      if (e.target === el.githubModal) el.githubModal.classList.remove('modal-open');
-    });
-
-    el.saveGhTokenBtn.addEventListener('click', async () => {
-      const token = el.ghTokenInput.value.trim();
-      if (!token) {
-        showGitHubFeedback('Please enter a GitHub Personal Access Token', true);
-        return;
-      }
-      state.ghToken = token;
-      safeStorageSet(STORAGE_KEY_GH_TOKEN, token);
-      showGitHubFeedback('Connecting to GitHub...', false);
-      const ok = await verifyGitHubConnection(true);
-      if (ok) {
-        await syncToGitHub(true);
-      }
-    });
-
-    el.syncNowBtn.addEventListener('click', () => syncToGitHub(false));
-    el.pullFromGhBtn.addEventListener('click', () => pullFromGitHub());
-    el.disconnectGhBtn.addEventListener('click', () => {
-      state.ghToken = '';
-      state.ghGistId = '';
-      state.ghUser = null;
-      safeStorageRemove(STORAGE_KEY_GH_TOKEN);
-      safeStorageRemove(STORAGE_KEY_GH_GIST_ID);
-      el.ghTokenInput.value = '';
-      updateGitHubSidebarUI();
-      showGitHubFeedback('Disconnected from GitHub', false);
-    });
   }
 
   // =========================================================================
   // 9. Boot
   // =========================================================================
   function init() {
+    removeLegacyGitHubSettings();
     loadInitialNotebooks();
     initEvents();
     applyTheme();
@@ -1721,9 +1427,6 @@
     renderActiveNotebook();
     if (window.lucide) {
       window.lucide.createIcons();
-    }
-    if (state.ghToken) {
-      verifyGitHubConnection(false);
     }
   }
 
