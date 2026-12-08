@@ -12,7 +12,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Merriweather:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased selection:bg-amber-200 selection:text-stone-900 dark:selection:bg-amber-500/30 dark:selection:text-amber-100 transition-colors duration-150">
@@ -97,13 +97,13 @@
           <input id="notebook-title-input" type="text" value="Untitled Notebook" placeholder="Notebook title..." class="w-full min-w-0 truncate rounded-lg border border-transparent px-2 py-1 text-base font-semibold text-stone-900 dark:text-stone-100 hover:border-stone-200 dark:hover:border-stone-700 focus:border-amber-500 focus:bg-stone-50 dark:focus:bg-stone-800 focus:outline-none bg-transparent devanagari" />
         </div>
 
-        <!-- Primary Controls (Always visible, mobile-friendly) -->
+        <!-- Primary Controls -->
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <!-- Marathi Transliteration Toggle -->
           <button id="toggle-marathi-btn" type="button" class="flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-2 sm:px-2.5 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 transition hover:bg-amber-100 dark:hover:bg-amber-900/60" title="Toggle English to Marathi typing (Ctrl+M)">
             <span class="inline-block h-2 w-2 rounded-full bg-amber-600 dark:bg-amber-400" id="marathi-status-dot"></span>
-            <span id="marathi-mode-label" class="hidden xs:inline sm:inline">EN → मराठी: ON</span>
-            <span id="marathi-mode-short" class="xs:hidden sm:hidden">मराठी</span>
+            <span id="marathi-mode-label" class="hidden sm:inline">EN → मराठी: ON</span>
+            <span id="marathi-mode-short" class="sm:hidden">मराठी</span>
           </button>
 
           <!-- Layout Mode Toggle: Full Width vs A4 Pages -->
@@ -112,7 +112,7 @@
             <span id="layout-mode-label" class="hidden sm:inline">Full Width</span>
           </button>
 
-          <!-- Add Page Button (shown in A4 mode or clicks switch to A4 + add page) -->
+          <!-- Add Page Button -->
           <button id="add-page-btn" type="button" class="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 sm:px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Add a new A4 page">
             <i data-lucide="file-plus" class="h-3.5 w-3.5"></i>
             <span class="hidden md:inline">Add Page</span>
@@ -123,12 +123,6 @@
             <i data-lucide="zap" class="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"></i>
             <span id="instant-mode-label">Smart Word</span>
           </button>
-
-          <!-- Font Size Controls (Desktop) -->
-          <div class="hidden lg:flex items-center rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 overflow-hidden">
-            <button id="font-dec-btn" type="button" class="px-2 py-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700" title="Decrease font size">A-</button>
-            <button id="font-inc-btn" type="button" class="border-l border-stone-200 dark:border-stone-700 px-2 py-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700" title="Increase font size">A+</button>
-          </div>
 
           <!-- Dark Theme Toggle -->
           <button id="toggle-theme-btn" type="button" class="flex items-center justify-center rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Toggle Dark / Light Theme">
@@ -146,13 +140,6 @@
                 <i data-lucide="zap" class="h-3.5 w-3.5 text-amber-600"></i>
                 <span id="mob-instant-label">Mode: Smart Word</span>
               </button>
-              <div class="flex items-center justify-between px-2.5 py-1.5">
-                <span class="text-xs text-stone-500 dark:text-stone-400">Font Size</span>
-                <div class="flex gap-1">
-                  <button id="mob-font-dec-btn" type="button" class="rounded border border-stone-200 dark:border-stone-700 px-2 py-0.5 text-xs">A-</button>
-                  <button id="mob-font-inc-btn" type="button" class="rounded border border-stone-200 dark:border-stone-700 px-2 py-0.5 text-xs">A+</button>
-                </div>
-              </div>
               <button id="mob-guide-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
                 <i data-lucide="keyboard" class="h-3.5 w-3.5"></i>
                 <span>Typing Guide</span>
@@ -194,6 +181,77 @@
         </div>
       </header>
 
+      <!-- Rich Text Formatting Toolbar -->
+      <div id="format-toolbar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-stone-200 dark:border-stone-800 bg-stone-50/90 dark:bg-stone-900/90 px-3 sm:px-4 py-1.5 text-xs no-print">
+        <!-- Font Family -->
+        <select id="font-family-select" class="shrink-0 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 py-1 text-xs text-stone-700 dark:text-stone-200 focus:border-amber-500 focus:outline-none" title="Font family">
+          <option value="Noto Sans Devanagari, Inter, sans-serif">Marathi Sans</option>
+          <option value="Poppins, Noto Sans Devanagari, sans-serif">Poppins</option>
+          <option value="Inter, Noto Sans Devanagari, sans-serif">Inter Clean</option>
+          <option value="Merriweather, Noto Sans Devanagari, serif">Serif</option>
+          <option value="JetBrains Mono, monospace">Monospace</option>
+        </select>
+
+        <!-- Font Size -->
+        <select id="font-size-select" class="shrink-0 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 py-1 text-xs text-stone-700 dark:text-stone-200 focus:border-amber-500 focus:outline-none" title="Editor font size">
+          <option value="14px">14px</option>
+          <option value="16px">16px</option>
+          <option value="18px" selected>18px</option>
+          <option value="20px">20px</option>
+          <option value="24px">24px</option>
+          <option value="28px">28px</option>
+          <option value="32px">32px</option>
+        </select>
+
+        <div class="h-4 w-px bg-stone-300 dark:bg-stone-700 shrink-0 mx-0.5"></div>
+
+        <!-- Bold / Italic / Underline / Strike -->
+        <button type="button" data-cmd="bold" class="fmt-btn shrink-0 rounded-md px-2 py-1 font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Bold (Ctrl+B)">B</button>
+        <button type="button" data-cmd="italic" class="fmt-btn shrink-0 rounded-md px-2 py-1 italic font-serif text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Italic (Ctrl+I)">I</button>
+        <button type="button" data-cmd="underline" class="fmt-btn shrink-0 rounded-md px-2 py-1 underline text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Underline (Ctrl+U)">U</button>
+        <button type="button" data-cmd="strikeThrough" class="fmt-btn shrink-0 rounded-md px-2 py-1 line-through text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Strikethrough">S</button>
+
+        <div class="h-4 w-px bg-stone-300 dark:bg-stone-700 shrink-0 mx-0.5"></div>
+
+        <!-- Text Color Picker -->
+        <label class="shrink-0 flex items-center gap-1 rounded-md px-1.5 py-1 cursor-pointer text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Text color">
+          <span class="font-bold underline decoration-2" id="text-color-indicator" style="text-decoration-color: #d97706;">A</span>
+          <input id="text-color-input" type="color" value="#d97706" class="h-4 w-4 cursor-pointer border-0 bg-transparent p-0" />
+        </label>
+
+        <!-- Highlight Color Picker -->
+        <label class="shrink-0 flex items-center gap-1 rounded-md px-1.5 py-1 cursor-pointer text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Highlight color">
+          <i data-lucide="highlighter" class="h-3.5 w-3.5"></i>
+          <input id="highlight-color-input" type="color" value="#fef08a" class="h-4 w-4 cursor-pointer border-0 bg-transparent p-0" />
+        </label>
+
+        <div class="h-4 w-px bg-stone-300 dark:bg-stone-700 shrink-0 mx-0.5"></div>
+
+        <!-- Alignment -->
+        <button type="button" data-cmd="justifyLeft" class="fmt-btn shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Align Left">
+          <i data-lucide="align-left" class="h-3.5 w-3.5"></i>
+        </button>
+        <button type="button" data-cmd="justifyCenter" class="fmt-btn shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Align Center">
+          <i data-lucide="align-center" class="h-3.5 w-3.5"></i>
+        </button>
+        <button type="button" data-cmd="justifyRight" class="fmt-btn shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Align Right">
+          <i data-lucide="align-right" class="h-3.5 w-3.5"></i>
+        </button>
+
+        <div class="h-4 w-px bg-stone-300 dark:bg-stone-700 shrink-0 mx-0.5"></div>
+
+        <!-- Lists & Clear Format -->
+        <button type="button" data-cmd="insertUnorderedList" class="fmt-btn shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Bulleted List">
+          <i data-lucide="list" class="h-3.5 w-3.5"></i>
+        </button>
+        <button type="button" data-cmd="insertOrderedList" class="fmt-btn shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Numbered List">
+          <i data-lucide="list-ordered" class="h-3.5 w-3.5"></i>
+        </button>
+        <button type="button" data-cmd="removeFormat" class="fmt-btn shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Clear formatting">
+          <i data-lucide="eraser" class="h-3.5 w-3.5"></i>
+        </button>
+      </div>
+
       <!-- Live Transliteration Bar -->
       <div id="translit-bar" class="flex items-center justify-between gap-2 border-b border-amber-100 dark:border-stone-800 bg-amber-50/60 dark:bg-stone-900/70 px-3 sm:px-4 py-1.5 text-xs no-print">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
@@ -215,8 +273,8 @@
       <!-- Editor Canvas (Full Width OR A4 Pages) -->
       <div id="editor-scroll-container" class="relative flex-1 overflow-y-auto bg-stone-50/40 dark:bg-stone-950">
         <!-- Full Width Mode Container -->
-        <div id="fullwidth-container" class="flex h-full w-full flex-col px-4 py-4 sm:px-6 sm:py-5">
-          <textarea id="note-editor" spellcheck="false" placeholder="Start typing in English (e.g. 'namaskar, mi marathi madhe lihit aahe') and press Space to convert automatically into मराठी..." class="flex-1 w-full resize-none bg-transparent text-base sm:text-lg leading-relaxed text-stone-800 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none devanagari"></textarea>
+        <div id="fullwidth-container" class="flex min-h-full w-full flex-col px-4 py-4 sm:px-6 sm:py-5">
+          <div id="note-editor" contenteditable="true" spellcheck="false" data-placeholder="Start typing in English (e.g. 'namaskar, mi marathi madhe lihit aahe') and press Space to convert automatically into मराठी..." class="rich-editor flex-1 w-full bg-transparent text-lg leading-relaxed text-stone-800 dark:text-stone-100 focus:outline-none devanagari"></div>
         </div>
 
         <!-- A4 Pages Mode Container -->
@@ -238,7 +296,7 @@
           <span>•</span>
           <span id="word-count" class="shrink-0">0 words</span>
           <span class="hidden sm:inline">•</span>
-          <span id="char-count" class="hidden sm:inline shrink-0">0 characters</span>
+          <span id="char-count" class="hidden sm:inline shrink-0">0 chars</span>
           <span class="hidden md:inline">•</span>
           <span id="page-count-footer" class="hidden md:inline shrink-0">1 page</span>
           <span class="hidden lg:inline">•</span>
@@ -315,7 +373,7 @@
         <div class="grid grid-cols-2 gap-2 devanagari text-stone-800 dark:text-stone-200">
           <div class="rounded-lg bg-stone-50 dark:bg-stone-800 p-2.5 border border-stone-200 dark:border-stone-700"><code>namaskar</code> → <strong>नमस्कार</strong></div>
           <div class="rounded-lg bg-stone-50 dark:bg-stone-800 p-2.5 border border-stone-200 dark:border-stone-700"><code>abhang</code> → <strong>अभंग</strong></div>
-          <div class="rounded-lg bg-stone-50 dark:bg-stone-800 p-2.5 border border-stone-200 dark:border-stone-700"><code>maharashtra</code> → <strong>महाराष्ट्र</strong></div>
+          <div class="rounded-lg bg-stone-50 dark:bg-stone-800 p-2.5 border border-stone-200 dark:border-stone-700"><code>computer</code> → <strong>कॉम्प्युटर</strong></div>
           <div class="rounded-lg bg-stone-50 dark:bg-stone-800 p-2.5 border border-stone-200 dark:border-stone-700"><code>dhanyawad</code> → <strong>धन्यवाद</strong></div>
           <div class="rounded-lg bg-stone-50 dark:bg-stone-800 p-2.5 border border-stone-200 dark:border-stone-700"><code>dnyan</code> → <strong>ज्ञान</strong></div>
           <div class="rounded-lg bg-stone-50 dark:bg-stone-800 p-2.5 border border-stone-200 dark:border-stone-700"><code>baL</code> (capital L) → <strong>बाळ</strong></div>

@@ -54,6 +54,44 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   }
 }
 
+/* Rich Editor styling & placeholder */
+.rich-editor {
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.rich-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #a8a29e;
+  pointer-events: none;
+}
+
+html.dark .rich-editor:empty::before {
+  color: #57534e;
+}
+
+.rich-editor ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin: 0.25rem 0;
+}
+
+.rich-editor ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin: 0.25rem 0;
+}
+
+.fmt-btn.fmt-active {
+  background-color: #fde68a;
+  color: #78350f;
+}
+
+html.dark .fmt-btn.fmt-active {
+  background-color: rgba(217, 119, 6, 0.35);
+  color: #fde68a;
+}
+
 /* Notebook item active state */
 .notebook-item.active {
   background-color: #fef3c7;
@@ -73,7 +111,7 @@ html.dark .notebook-item.active .notebook-title {
   color: #fde68a;
 }
 
-/* A4 Page Styling (responsive on mobile, true A4 proportions on desktop) */
+/* A4 Page Styling */
 .a4-page {
   width: 100%;
   max-width: 210mm;

@@ -315,7 +315,7 @@
   }
 
   // =========================================================================
-  // 2. State & Storage Helpers
+  // 2. HTML/Plain Text & Storage Helpers
   // =========================================================================
   const STORAGE_KEY_NOTEBOOKS = 'marathipad_notebooks_v1';
   const STORAGE_KEY_ACTIVE_ID = 'marathipad_active_id_v1';
@@ -323,12 +323,11 @@
   const STORAGE_KEY_GH_GIST_ID = 'marathipad_gh_gist_id_v1';
   const STORAGE_KEY_THEME = 'marathipad_theme_v1';
   const STORAGE_KEY_FONT_SIZE = 'marathipad_fontsize_v1';
+  const STORAGE_KEY_FONT_FAMILY = 'marathipad_fontfamily_v1';
   const STORAGE_KEY_LAYOUT = 'marathipad_layout_v1';
   const STORAGE_KEY_SIDEBAR_COLLAPSED = 'marathipad_sidebar_collapsed_v1';
   const GIST_FILENAME = 'marathipad-notebooks.json';
   const GIST_DESCRIPTION = 'MarathiPad Notebooks History (Auto-synced)';
-
-  const FONT_SIZES = ['16px', '18px', '20px', '23px', '26px'];
 
   function safeStorageGet(key, fallback = null) {
     try {
@@ -356,6 +355,30 @@
 
   function createId() {
     return 'nb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function escapeHtml(text) {
+    return (text || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br>');
+  }
+
+  function htmlToPlainText(html) {
+    if (!html) return '';
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    return (tmp.innerText || tmp.textContent || '').replace(/\u00A0/g, ' ');
+  }
+
+  function setEditorContent(editorEl, storedValue) {
+    const val = storedValue || '';
+    if (/<[a-z][\s\S]*>/i.test(val)) {
+      editorEl.innerHTML = val;
+    } else {
+      editorEl.innerHTML = escapeHtml(val);
+    }
   }
 
   function formatRelativeTime(isoString) {
@@ -388,10 +411,8 @@
     a4Mode: safeStorageGet(STORAGE_KEY_LAYOUT) === 'a4',
     sidebarCollapsedDesktop: safeStorageGet(STORAGE_KEY_SIDEBAR_COLLAPSED) === 'true',
     activeEditorEl: null,
-    fontSizeIdx: Math.min(
-      FONT_SIZES.length - 1,
-      Math.max(0, parseInt(safeStorageGet(STORAGE_KEY_FONT_SIZE, '1'), 10) || 1)
-    ),
+    fontSize: safeStorageGet(STORAGE_KEY_FONT_SIZE, '18px'),
+    fontFamily: safeStorageGet(STORAGE_KEY_FONT_FAMILY, 'Noto Sans Devanagari, Inter, sans-serif'),
     searchQuery: '',
     pendingDeleteId: null,
     ghToken: safeStorageGet(STORAGE_KEY_GH_TOKEN, ''),
@@ -405,7 +426,7 @@
     if (!Array.isArray(nb.pages) || nb.pages.length === 0) {
       nb.pages = [nb.content || ''];
     }
-    nb.content = nb.pages.join('\n\n');
+    nb.content = nb.pages.map(htmlToPlainText).join('\n\n');
     return nb;
   }
 
@@ -427,7 +448,7 @@
           id: createId(),
           title: 'माझी पहिली वही (Welcome)',
           pages: [
-            'नमस्कार! मराठीPad मध्ये आपले स्वागत आहे.\n\nType in English and press Space to convert into मराठी automatically.\nExample: type "abhang" + Space -> अभंग.\n\nUse the top-left button to collapse the sidebar for full-width writing, or switch to A4 Pages to add multiple pages.'
+            'नमस्कार! <b>मराठीPad</b> मध्ये आपले स्वागत आहे.<br><br>Type in English and press Space to convert into मराठी automatically.<br>Example: type "abhang" + Space → अभंग or "computer" + Space → कॉम्प्युटर.<br><br>Use the formatting bar above to change font, size, color, bold, italic, alignment, or lists!'
           ],
           pinned: true,
           createdAt: now,
@@ -470,6 +491,11 @@
     a4PagesList: document.getElementById('a4-pages-list'),
     bottomAddPageBtn: document.getElementById('bottom-add-page-btn'),
     editor: document.getElementById('note-editor'),
+    fontFamilySelect: document.getElementById('font-family-select'),
+    fontSizeSelect: document.getElementById('font-size-select'),
+    textColorInput: document.getElementById('text-color-input'),
+    textColorIndicator: document.getElementById('text-color-indicator'),
+    highlightColorInput: document.getElementById('highlight-color-input'),
     toggleMarathiBtn: document.getElementById('toggle-marathi-btn'),
     marathiStatusDot: document.getElementById('marathi-status-dot'),
     marathiModeLabel: document.getElementById('marathi-mode-label'),
@@ -479,8 +505,6 @@
     addPageBtn: document.getElementById('add-page-btn'),
     toggleInstantBtn: document.getElementById('toggle-instant-btn'),
     instantModeLabel: document.getElementById('instant-mode-label'),
-    fontDecBtn: document.getElementById('font-dec-btn'),
-    fontIncBtn: document.getElementById('font-inc-btn'),
     toggleThemeBtn: document.getElementById('toggle-theme-btn'),
     themeIconMoon: document.getElementById('theme-icon-moon'),
     themeIconSun: document.getElementById('theme-icon-sun'),
@@ -488,8 +512,6 @@
     moreActionsMenu: document.getElementById('more-actions-menu'),
     mobInstantBtn: document.getElementById('mob-instant-btn'),
     mobInstantLabel: document.getElementById('mob-instant-label'),
-    mobFontDecBtn: document.getElementById('mob-font-dec-btn'),
-    mobFontIncBtn: document.getElementById('mob-font-inc-btn'),
     mobGuideBtn: document.getElementById('mob-guide-btn'),
     mobCopyBtn: document.getElementById('mob-copy-btn'),
     mobExportBtn: document.getElementById('mob-export-btn'),
@@ -543,7 +565,7 @@
   }
 
   // =========================================================================
-  // 4. Theme, Sidebar, Font Size & Layout Rendering
+  // 4. Theme, Sidebar, Font Styling & Layout Rendering
   // =========================================================================
   function applyTheme() {
     document.documentElement.classList.toggle('dark', state.darkMode);
@@ -562,13 +584,40 @@
     safeStorageSet(STORAGE_KEY_SIDEBAR_COLLAPSED, String(state.sidebarCollapsedDesktop));
   }
 
-  function applyFontSize() {
-    const size = FONT_SIZES[state.fontSizeIdx];
-    el.editor.style.fontSize = size;
-    document.querySelectorAll('.a4-page-textarea').forEach((ta) => {
-      ta.style.fontSize = size;
+  function applyEditorTypography() {
+    el.editor.style.fontSize = state.fontSize;
+    el.editor.style.fontFamily = state.fontFamily;
+    document.querySelectorAll('.a4-page-editor').forEach((ed) => {
+      ed.style.fontSize = state.fontSize;
+      ed.style.fontFamily = state.fontFamily;
     });
-    safeStorageSet(STORAGE_KEY_FONT_SIZE, String(state.fontSizeIdx));
+    el.fontSizeSelect.value = state.fontSize;
+    el.fontFamilySelect.value = state.fontFamily;
+    safeStorageSet(STORAGE_KEY_FONT_SIZE, state.fontSize);
+    safeStorageSet(STORAGE_KEY_FONT_FAMILY, state.fontFamily);
+  }
+
+  function updateFormatToolbarState() {
+    document.querySelectorAll('.fmt-btn[data-cmd]').forEach((btn) => {
+      const cmd = btn.getAttribute('data-cmd');
+      if (['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList'].includes(cmd)) {
+        try {
+          btn.classList.toggle('fmt-active', document.queryCommandState(cmd));
+        } catch (_) {}
+      }
+    });
+  }
+
+  function execFormatCommand(cmd, value = null) {
+    const target = state.activeEditorEl || el.editor;
+    if (document.activeElement !== target) {
+      target.focus();
+    }
+    try {
+      document.execCommand(cmd, false, value);
+    } catch (_) {}
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+    updateFormatToolbarState();
   }
 
   function applyLayoutMode() {
@@ -586,10 +635,11 @@
       el.layoutModeLabel.textContent = 'Full Width';
       const nb = getActiveNotebook();
       if (nb) {
-        el.editor.value = nb.pages.join('\n\n');
+        setEditorContent(el.editor, nb.pages.join('<br><br>'));
         state.activeEditorEl = el.editor;
       }
     }
+    applyEditorTypography();
   }
 
   function renderA4Pages() {
@@ -597,7 +647,7 @@
     if (!nb) return;
     el.a4PagesList.innerHTML = '';
 
-    nb.pages.forEach((pageText, idx) => {
+    nb.pages.forEach((pageHtml, idx) => {
       const card = document.createElement('div');
       card.className =
         'a4-page flex flex-col rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-sm p-5 sm:p-10 transition-colors';
@@ -615,35 +665,44 @@
         header.appendChild(delPageBtn);
       }
 
-      const ta = document.createElement('textarea');
-      ta.className =
-        'a4-page-textarea flex-1 w-full resize-none bg-transparent leading-relaxed text-stone-800 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none devanagari';
-      ta.style.fontSize = FONT_SIZES[state.fontSizeIdx];
-      ta.spellcheck = false;
-      ta.placeholder = idx === 0 ? 'Type in English and press Space for मराठी...' : `Page ${idx + 1}...`;
-      ta.value = pageText;
+      const ed = document.createElement('div');
+      ed.contentEditable = 'true';
+      ed.spellcheck = false;
+      ed.className =
+        'a4-page-editor rich-editor flex-1 w-full bg-transparent leading-relaxed text-stone-800 dark:text-stone-100 focus:outline-none devanagari';
+      ed.style.fontSize = state.fontSize;
+      ed.style.fontFamily = state.fontFamily;
+      ed.setAttribute('data-placeholder', idx === 0 ? 'Type in English and press Space for मराठी...' : `Page ${idx + 1}...`);
+      setEditorContent(ed, pageHtml);
 
-      ta.addEventListener('focus', () => {
-        state.activeEditorEl = ta;
-        updateLivePreviewForCursor(ta);
+      ed.addEventListener('focus', () => {
+        state.activeEditorEl = ed;
+        updateLivePreviewForCursor(ed);
+        updateFormatToolbarState();
       });
-      ta.addEventListener('click', () => updateLivePreviewForCursor(ta));
-      ta.addEventListener('keyup', () => updateLivePreviewForCursor(ta));
-      ta.addEventListener('input', () => {
-        handleSmartSpaceInput(ta, () => {
-          nb.pages[idx] = ta.value;
-          nb.content = nb.pages.join('\n\n');
+      ed.addEventListener('click', () => {
+        updateLivePreviewForCursor(ed);
+        updateFormatToolbarState();
+      });
+      ed.addEventListener('keyup', () => {
+        updateLivePreviewForCursor(ed);
+        updateFormatToolbarState();
+      });
+      ed.addEventListener('input', () => {
+        handleSmartSpaceInput(ed, () => {
+          nb.pages[idx] = ed.innerHTML;
+          nb.content = nb.pages.map(htmlToPlainText).join('\n\n');
         });
-        nb.pages[idx] = ta.value;
-        nb.content = nb.pages.join('\n\n');
+        nb.pages[idx] = ed.innerHTML;
+        nb.content = nb.pages.map(htmlToPlainText).join('\n\n');
         handleEditorStateChange(false);
       });
 
       card.appendChild(header);
-      card.appendChild(ta);
+      card.appendChild(ed);
       el.a4PagesList.appendChild(card);
 
-      if (idx === 0) state.activeEditorEl = ta;
+      if (idx === 0) state.activeEditorEl = ed;
     });
   }
 
@@ -651,22 +710,22 @@
     const nb = getActiveNotebook();
     if (!nb) return;
     if (!state.a4Mode) {
-      nb.pages = [el.editor.value];
+      nb.pages = [el.editor.innerHTML];
       state.a4Mode = true;
     }
     nb.pages.push('');
-    nb.content = nb.pages.join('\n\n');
+    nb.content = nb.pages.map(htmlToPlainText).join('\n\n');
     nb.updatedAt = new Date().toISOString();
     persistNotebooksLocally();
     applyLayoutMode();
     updateCounts(nb.content);
     renderSidebar();
     scheduleGitHubSync();
-    const textareas = el.a4PagesList.querySelectorAll('.a4-page-textarea');
-    const lastTa = textareas[textareas.length - 1];
-    if (lastTa) {
-      lastTa.focus();
-      lastTa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const editors = el.a4PagesList.querySelectorAll('.a4-page-editor');
+    const lastEd = editors[editors.length - 1];
+    if (lastEd) {
+      lastEd.focus();
+      lastEd.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     showToast(`Added Page ${nb.pages.length}`);
   }
@@ -675,7 +734,7 @@
     const nb = getActiveNotebook();
     if (!nb || nb.pages.length <= 1) return;
     nb.pages.splice(idx, 1);
-    nb.content = nb.pages.join('\n\n');
+    nb.content = nb.pages.map(htmlToPlainText).join('\n\n');
     nb.updatedAt = new Date().toISOString();
     persistNotebooksLocally();
     renderA4Pages();
@@ -783,7 +842,6 @@
     const nb = getActiveNotebook();
     if (!nb) return;
     el.titleInput.value = nb.title;
-    el.editor.value = nb.pages.join('\n\n');
     applyLayoutMode();
     updateCounts(nb.content);
     el.lastUpdatedLabel.textContent = 'Updated ' + formatRelativeTime(nb.updatedAt);
@@ -792,12 +850,12 @@
 
   function updateCounts(text) {
     const nb = getActiveNotebook();
-    const trimmed = text.trim();
+    const trimmed = (text || '').trim();
     const words = trimmed ? trimmed.split(/\s+/).length : 0;
     const pageCount = nb ? nb.pages.length : 1;
-    el.wordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
-    el.charCount.textContent = `${text.length} chars`;
     const mins = words === 0 ? 0 : Math.max(1, Math.ceil(words / 180));
+    el.wordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+    el.charCount.textContent = `${(text || '').length} chars`;
     el.pageCountFooter.textContent = `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`;
     if (el.readTime) el.readTime.textContent = `${mins} min read`;
   }
@@ -823,36 +881,85 @@
   }
 
   // =========================================================================
-  // 5. Real-Time Transliteration Interaction
+  // 5. Real-Time Transliteration (Works in Both <input> & contenteditable)
   // =========================================================================
-  function getCurrentLatinWordBounds(inputEl) {
-    const pos = inputEl.selectionStart || 0;
-    const text = inputEl.value;
-    let start = pos;
-    while (start > 0 && /[A-Za-z~]/.test(text[start - 1])) {
+  function isTextInput(node) {
+    return node && (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA');
+  }
+
+  function getCaretContext(targetEl) {
+    if (isTextInput(targetEl)) {
+      return {
+        type: 'input',
+        text: targetEl.value,
+        pos: targetEl.selectionStart || 0
+      };
+    }
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return null;
+    const node = sel.anchorNode;
+    if (!node || !targetEl.contains(node)) return null;
+    if (node.nodeType !== Node.TEXT_NODE) return null;
+    return {
+      type: 'textnode',
+      node,
+      text: node.textContent || '',
+      pos: sel.anchorOffset
+    };
+  }
+
+  function getCurrentLatinWordBounds(targetEl) {
+    const ctx = getCaretContext(targetEl);
+    if (!ctx) return { start: 0, end: 0, word: '', ctx: null };
+    let start = ctx.pos;
+    while (start > 0 && /[A-Za-z~]/.test(ctx.text[start - 1])) {
       start--;
     }
     return {
       start,
-      end: pos,
-      word: text.slice(start, pos)
+      end: ctx.pos,
+      word: ctx.text.slice(start, ctx.pos),
+      ctx
     };
   }
 
-  function replaceWordRange(inputEl, start, end, replacement, suffix = '') {
-    const val = inputEl.value;
-    const before = val.slice(0, start);
-    const after = val.slice(end);
-    inputEl.value = before + replacement + suffix + after;
-    const newCursor = start + replacement.length + suffix.length;
-    inputEl.setSelectionRange(newCursor, newCursor);
+  function replaceWordRange(targetEl, start, end, replacement, suffix = '', ctx = null) {
+    const activeCtx = ctx || getCaretContext(targetEl);
+    if (!activeCtx) return;
+
+    if (activeCtx.type === 'input') {
+      const val = targetEl.value;
+      targetEl.value = val.slice(0, start) + replacement + suffix + val.slice(end);
+      const newCursor = start + replacement.length + suffix.length;
+      targetEl.setSelectionRange(newCursor, newCursor);
+    } else if (activeCtx.type === 'textnode') {
+      const node = activeCtx.node;
+      const val = node.textContent || '';
+      node.textContent = val.slice(0, start) + replacement + suffix + val.slice(end);
+      const newCursor = start + replacement.length + suffix.length;
+      const range = document.createRange();
+      range.setStart(node, Math.min(newCursor, node.textContent.length));
+      range.collapse(true);
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
   }
 
-  function insertTextAtCursor(inputEl, symbol) {
-    const target = inputEl || state.activeEditorEl || el.editor;
-    const start = target.selectionStart || 0;
-    const end = target.selectionEnd || 0;
-    replaceWordRange(target, start, end, symbol, '');
+  function insertTextAtCursor(targetEl, symbol) {
+    const target = targetEl || state.activeEditorEl || el.editor;
+    if (isTextInput(target)) {
+      const start = target.selectionStart || 0;
+      const end = target.selectionEnd || 0;
+      replaceWordRange(target, start, end, symbol, '');
+    } else {
+      target.focus();
+      try {
+        document.execCommand('insertText', false, symbol);
+      } catch (_) {}
+    }
     target.dispatchEvent(new Event('input', { bubbles: true }));
     target.focus();
   }
@@ -889,7 +996,7 @@
         e.preventDefault();
         const bounds = getCurrentLatinWordBounds(targetEl);
         if (bounds.word) {
-          replaceWordRange(targetEl, bounds.start, bounds.end, cand, ' ');
+          replaceWordRange(targetEl, bounds.start, bounds.end, cand, ' ', bounds.ctx);
           targetEl.dispatchEvent(new Event('input', { bubbles: true }));
           targetEl.focus();
         }
@@ -917,8 +1024,11 @@
       return;
     }
 
-    const pos = targetEl.selectionStart || 0;
-    const text = targetEl.value;
+    const ctx = getCaretContext(targetEl);
+    if (!ctx) return;
+
+    const pos = ctx.pos;
+    const text = ctx.text;
     if (pos > 0) {
       const triggerChar = text[pos - 1];
       if (triggerChar === ' ' || triggerChar === '\u00A0' || ',.!?;:'.includes(triggerChar)) {
@@ -932,7 +1042,7 @@
           if (candidates.length > 0) {
             const suffix = triggerChar === '.' && word.length > 1 ? '।' : (triggerChar === '\u00A0' ? ' ' : triggerChar);
             const chosen = candidates[0];
-            replaceWordRange(targetEl, start, pos, chosen, suffix);
+            replaceWordRange(targetEl, start, pos, chosen, suffix, ctx);
             if (syncCallback) syncCallback();
             updateLivePreviewForCursor(targetEl);
 
@@ -940,18 +1050,40 @@
               fetchGoogleMarathiCandidates(word).then((remote) => {
                 if (remote && remote[0] && remote[0] !== chosen) {
                   const expectedSegment = chosen + suffix;
-                  const currentVal = targetEl.value;
-                  if (currentVal.slice(start, start + expectedSegment.length) === expectedSegment) {
-                    const prevCursor = targetEl.selectionStart || 0;
-                    targetEl.value =
-                      currentVal.slice(0, start) +
-                      remote[0] +
-                      suffix +
-                      currentVal.slice(start + expectedSegment.length);
-                    const delta = remote[0].length - chosen.length;
-                    targetEl.setSelectionRange(prevCursor + delta, prevCursor + delta);
-                    if (syncCallback) syncCallback();
-                    handleEditorStateChange(!state.a4Mode);
+                  if (ctx.type === 'input') {
+                    const currentVal = targetEl.value;
+                    if (currentVal.slice(start, start + expectedSegment.length) === expectedSegment) {
+                      const prevCursor = targetEl.selectionStart || 0;
+                      targetEl.value =
+                        currentVal.slice(0, start) +
+                        remote[0] +
+                        suffix +
+                        currentVal.slice(start + expectedSegment.length);
+                      const delta = remote[0].length - chosen.length;
+                      targetEl.setSelectionRange(prevCursor + delta, prevCursor + delta);
+                      if (syncCallback) syncCallback();
+                      handleEditorStateChange(!state.a4Mode);
+                    }
+                  } else if (ctx.type === 'textnode' && ctx.node.isConnected) {
+                    const currentVal = ctx.node.textContent || '';
+                    if (currentVal.slice(start, start + expectedSegment.length) === expectedSegment) {
+                      ctx.node.textContent =
+                        currentVal.slice(0, start) +
+                        remote[0] +
+                        suffix +
+                        currentVal.slice(start + expectedSegment.length);
+                      const newCursor = start + remote[0].length + suffix.length;
+                      const range = document.createRange();
+                      range.setStart(ctx.node, Math.min(newCursor, ctx.node.textContent.length));
+                      range.collapse(true);
+                      const sel = window.getSelection();
+                      if (sel) {
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                      }
+                      if (syncCallback) syncCallback();
+                      handleEditorStateChange(!state.a4Mode);
+                    }
                   }
                 }
               });
@@ -963,11 +1095,11 @@
     }
 
     if (state.instantMode) {
-      const { start, end, word } = getCurrentLatinWordBounds(targetEl);
+      const { start, end, word, ctx: instCtx } = getCurrentLatinWordBounds(targetEl);
       if (word && /[aeiouAEIOU]$/.test(word) && word.length >= 2) {
         const converted = transliteratePhonetic(word);
         if (converted && converted !== word && !/[A-Za-z]/.test(converted)) {
-          replaceWordRange(targetEl, start, end, converted, '');
+          replaceWordRange(targetEl, start, end, converted, '', instCtx);
           if (syncCallback) syncCallback();
         }
       }
@@ -1049,8 +1181,8 @@
     if (!nb) return;
     nb.title = el.titleInput.value;
     if (syncFromFullEditor && !state.a4Mode) {
-      nb.pages = [el.editor.value];
-      nb.content = el.editor.value;
+      nb.pages = [el.editor.innerHTML];
+      nb.content = htmlToPlainText(el.editor.innerHTML);
     }
     nb.updatedAt = new Date().toISOString();
     persistNotebooksLocally();
@@ -1294,7 +1426,7 @@
   }
 
   // =========================================================================
-  // 8. Sidebar Toggle, Copy/Export & Event Listeners
+  // 8. Sidebar Toggle, Formatting, Copy/Export & Event Listeners
   // =========================================================================
   function isDesktop() {
     return window.innerWidth >= 768;
@@ -1325,19 +1457,21 @@
 
   async function copyActiveNote() {
     const nb = getActiveNotebook();
-    const text = nb ? nb.content : el.editor.value;
+    const text = nb ? nb.content : htmlToPlainText(el.editor.innerHTML);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
       } else {
-        el.editor.select();
+        const tmp = document.createElement('textarea');
+        tmp.value = text;
+        document.body.appendChild(tmp);
+        tmp.select();
         document.execCommand('copy');
+        document.body.removeChild(tmp);
       }
       showToast('Copied note to clipboard');
     } catch (_) {
-      el.editor.select();
-      document.execCommand('copy');
-      showToast('Copied note to clipboard');
+      showToast('Unable to copy automatically');
     }
   }
 
@@ -1383,13 +1517,48 @@
     el.editor.addEventListener('focus', () => {
       state.activeEditorEl = el.editor;
       updateLivePreviewForCursor(el.editor);
+      updateFormatToolbarState();
     });
     el.editor.addEventListener('input', () => {
       handleSmartSpaceInput(el.editor);
       handleEditorStateChange(true);
     });
-    el.editor.addEventListener('click', () => updateLivePreviewForCursor(el.editor));
-    el.editor.addEventListener('keyup', () => updateLivePreviewForCursor(el.editor));
+    el.editor.addEventListener('click', () => {
+      updateLivePreviewForCursor(el.editor);
+      updateFormatToolbarState();
+    });
+    el.editor.addEventListener('keyup', () => {
+      updateLivePreviewForCursor(el.editor);
+      updateFormatToolbarState();
+    });
+
+    // Formatting Toolbar Events
+    document.querySelectorAll('.fmt-btn[data-cmd]').forEach((btn) => {
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        execFormatCommand(btn.getAttribute('data-cmd'));
+      });
+    });
+
+    el.fontFamilySelect.addEventListener('change', (e) => {
+      state.fontFamily = e.target.value;
+      applyEditorTypography();
+    });
+
+    el.fontSizeSelect.addEventListener('change', (e) => {
+      state.fontSize = e.target.value;
+      applyEditorTypography();
+    });
+
+    el.textColorInput.addEventListener('input', (e) => {
+      const color = e.target.value;
+      el.textColorIndicator.style.textDecorationColor = color;
+      execFormatCommand('foreColor', color);
+    });
+
+    el.highlightColorInput.addEventListener('input', (e) => {
+      execFormatCommand('hiliteColor', e.target.value);
+    });
 
     el.toggleMarathiBtn.addEventListener('click', () => {
       state.marathiEnabled = !state.marathiEnabled;
@@ -1401,7 +1570,7 @@
     el.toggleLayoutBtn.addEventListener('click', () => {
       const nb = getActiveNotebook();
       if (nb && !state.a4Mode) {
-        nb.pages = [el.editor.value];
+        nb.pages = [el.editor.innerHTML];
       }
       state.a4Mode = !state.a4Mode;
       applyLayoutMode();
@@ -1428,23 +1597,6 @@
       showToast(state.darkMode ? 'Dark theme enabled' : 'Light theme enabled');
     });
 
-    const decFont = () => {
-      if (state.fontSizeIdx > 0) {
-        state.fontSizeIdx--;
-        applyFontSize();
-      }
-    };
-    const incFont = () => {
-      if (state.fontSizeIdx < FONT_SIZES.length - 1) {
-        state.fontSizeIdx++;
-        applyFontSize();
-      }
-    };
-    el.fontDecBtn.addEventListener('click', decFont);
-    el.fontIncBtn.addEventListener('click', incFont);
-    el.mobFontDecBtn.addEventListener('click', decFont);
-    el.mobFontIncBtn.addEventListener('click', incFont);
-
     el.moreActionsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       el.moreActionsMenu.classList.toggle('hidden');
@@ -1456,7 +1608,8 @@
     });
 
     document.querySelectorAll('.quick-symbol-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
         const sym = btn.getAttribute('data-symbol');
         if (sym) insertTextAtCursor(state.activeEditorEl || el.editor, sym);
       });
@@ -1562,7 +1715,7 @@
     initEvents();
     applyTheme();
     applySidebarDesktopState();
-    applyFontSize();
+    applyEditorTypography();
     updateTypingModeUI();
     renderSidebar();
     renderActiveNotebook();
