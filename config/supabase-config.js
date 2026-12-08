@@ -1,4 +1,4 @@
 window.LIPIPAD_SUPABASE_CONFIG = {
-  url: 'https://ndvinhhoiwdyzstiywit.supabase.co',
-  anonKey: 'sb_publishable_vSbEEqlWAhVd15GqUQULPQ_jdxBgpyf'
+  url: 'https://lqxwpiplnvtfvvxjgwug.supabase.co',
+  anonKey: 'sb_publishable_pdlfwd4XaQswxFz7dzV4Xg_i9EpPZNZ'
 };
