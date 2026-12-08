@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>MarathiPad — Real-Time English to Marathi Notepad</title>
+  <title>LIPIPAD — Multilingual Writing Pad</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     window.tailwind = window.tailwind || {};
@@ -12,11 +12,50 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Merriweather:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Merriweather:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 antialiased selection:bg-amber-200 selection:text-stone-900 dark:selection:bg-amber-500/30 dark:selection:text-amber-100 transition-colors duration-150">
-  <div id="app" class="flex h-[100dvh] w-full overflow-hidden">
+  <section id="welcome-screen" class="flex min-h-[100dvh] w-full flex-col bg-white dark:bg-stone-950">
+    <header class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 px-5 py-4 sm:px-8">
+      <a href="#home" class="flex items-center gap-3 text-stone-900 dark:text-stone-100 no-underline">
+        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-600 text-lg font-bold text-white devanagari">लि</span>
+        <span class="text-sm font-bold tracking-tight">LIPIPAD</span>
+      </a>
+      <button id="welcome-sign-in-btn" type="button" class="rounded-lg border border-stone-300 dark:border-stone-700 px-4 py-2 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-900">Sign in</button>
+    </header>
+    <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-14 sm:px-8 lg:py-20">
+      <div class="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+        <div class="max-w-2xl">
+          <p class="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-400">A writing space for every script</p>
+          <h1 class="text-4xl font-semibold leading-tight text-stone-950 dark:text-white sm:text-5xl">Your words.<br />Your language.</h1>
+          <p class="mt-5 max-w-xl text-base leading-7 text-stone-600 dark:text-stone-300">Write phonetically, switch scripts, translate when you need to, and keep your notes organized. Start right away as a guest, or sign in to sync across devices.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <button id="open-as-guest-btn" type="button" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-amber-600 px-5 py-3 text-sm font-semibold text-white hover:bg-amber-700">
+              <i data-lucide="pencil-line" class="h-4 w-4"></i><span>Open as guest</span>
+            </button>
+            <button id="welcome-create-account-btn" type="button" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 dark:border-stone-700 px-5 py-3 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-900">
+              <i data-lucide="user-round-plus" class="h-4 w-4"></i><span>Create account</span>
+            </button>
+          </div>
+          <p class="mt-4 text-xs text-stone-500 dark:text-stone-400">Guest notes stay in this browser. Sign in when you want cloud sync.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Supported writing scripts">
+          <div class="script-swatch script-swatch-amber"><span>नमस्कार</span><small>Marathi · Hindi</small></div>
+          <div class="script-swatch script-swatch-green"><span>નમસ્તે</span><small>Gujarati</small></div>
+          <div class="script-swatch script-swatch-blue"><span>வணக்கம்</span><small>Tamil</small></div>
+          <div class="script-swatch script-swatch-red"><span>السلام</span><small>Urdu · RTL</small></div>
+        </div>
+      </div>
+      <div class="mt-14 grid gap-6 border-t border-stone-200 pt-6 dark:border-stone-800 sm:grid-cols-3">
+        <div><h2 class="text-sm font-semibold">Type naturally</h2><p class="mt-1 text-xs leading-5 text-stone-500 dark:text-stone-400">Type Roman letters and press Space to write in your chosen script.</p></div>
+        <div><h2 class="text-sm font-semibold">Keep notes together</h2><p class="mt-1 text-xs leading-5 text-stone-500 dark:text-stone-400">Create notebooks, format pages, and export or print your writing.</p></div>
+        <div><h2 class="text-sm font-semibold">Work your way</h2><p class="mt-1 text-xs leading-5 text-stone-500 dark:text-stone-400">Use LipiPad as a guest or sign in for optional cross-device sync.</p></div>
+      </div>
+    </main>
+  </section>
+
+  <div id="app" class="hidden h-[100dvh] w-full overflow-hidden">
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" class="fixed inset-0 z-20 bg-stone-900/40 dark:bg-black/60 backdrop-blur-xs hidden md:hidden"></div>
 
@@ -26,11 +65,11 @@
       <div class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 px-4 py-3.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white font-bold text-lg shadow-xs devanagari">
-            म
+            लि
           </div>
           <div class="min-w-0">
-            <h1 class="text-sm font-bold tracking-tight text-stone-900 dark:text-stone-100 truncate">MarathiPad</h1>
-            <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate">EN → मराठी Notepad</p>
+            <h1 class="text-sm font-bold tracking-tight text-stone-900 dark:text-stone-100 truncate">LIPIPAD</h1>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate">Multilingual Writing Pad</p>
           </div>
         </div>
         <button id="close-sidebar-btn" type="button" class="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800" aria-label="Collapse sidebar" title="Collapse sidebar">
@@ -55,6 +94,32 @@
         <!-- Populated by app.js -->
       </div>
 
+      <div class="border-t border-stone-200 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/80 p-3">
+        <div id="account-signed-out" class="space-y-2">
+          <div>
+            <p class="text-xs font-semibold text-stone-800 dark:text-stone-100">Your notebooks</p>
+            <p id="account-local-status" class="text-[11px] text-stone-500 dark:text-stone-400">Saved on this device</p>
+          </div>
+          <button id="open-auth-modal-btn" type="button" class="flex w-full items-center justify-center gap-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50">
+            <i data-lucide="cloud" class="h-3.5 w-3.5"></i><span>Sign in to sync</span>
+          </button>
+        </div>
+        <div id="account-signed-in" class="hidden space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-stone-800 dark:text-stone-100">Synced account</p>
+              <p id="account-email-label" class="truncate text-[11px] text-stone-500 dark:text-stone-400"></p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="admin-dashboard-btn" type="button" class="hidden rounded-lg border border-stone-300 dark:border-stone-700 px-2 py-1 text-[11px] font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">Admin</button>
+              <button id="cloud-sync-now-btn" type="button" class="rounded-lg border border-stone-300 dark:border-stone-700 px-2 py-1 text-[11px] font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800" title="Sync notebooks now">Sync</button>
+              <button id="sign-out-btn" type="button" class="rounded-lg border border-stone-300 dark:border-stone-700 px-2 py-1 text-[11px] font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">Sign out</button>
+            </div>
+          </div>
+          <p id="cloud-sync-status" class="text-[11px] text-stone-500 dark:text-stone-400" role="status" aria-live="polite">Sync ready</p>
+        </div>
+      </div>
+
     </aside>
 
     <!-- Main Workspace -->
@@ -76,7 +141,6 @@
             <span id="marathi-mode-label" class="hidden sm:inline">EN → मराठी: ON</span>
             <span id="marathi-mode-short" class="sm:hidden">मराठी</span>
           </button>
-
           <!-- Layout Mode Toggle: Full Width vs A4 Pages -->
           <button id="toggle-layout-btn" type="button" class="flex items-center gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 sm:px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" title="Switch between Full Width and A4 Page format">
             <i data-lucide="file-text" class="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"></i>
@@ -103,10 +167,22 @@
 
           <!-- More Menu on Mobile / Direct Buttons on Desktop -->
           <div class="relative">
-            <button id="more-actions-btn" type="button" class="flex lg:hidden items-center justify-center rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" aria-label="More options">
+            <button id="more-actions-btn" type="button" class="flex lg:hidden items-center justify-center rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700" aria-label="More options" aria-expanded="false" aria-controls="more-actions-menu">
               <i data-lucide="more-vertical" class="h-4 w-4"></i>
             </button>
             <div id="more-actions-menu" class="hidden absolute right-0 mt-1.5 w-48 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-1.5 shadow-lg z-40 space-y-1">
+              <button id="mob-undo-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                <i data-lucide="undo-2" class="h-3.5 w-3.5"></i><span>Undo</span>
+              </button>
+              <button id="mob-redo-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                <i data-lucide="redo-2" class="h-3.5 w-3.5"></i><span>Redo</span>
+              </button>
+              <button id="mob-select-all-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                <i data-lucide="text-select" class="h-3.5 w-3.5"></i><span>Select all note text</span>
+              </button>
+              <button id="mob-clear-note-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40">
+                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i><span>Clear note</span>
+              </button>
               <button id="mob-instant-btn" type="button" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
                 <i data-lucide="zap" class="h-3.5 w-3.5 text-amber-600"></i>
                 <span id="mob-instant-label">Mode: Smart Word</span>
@@ -152,8 +228,39 @@
         </div>
       </header>
 
+      <!-- Language Conversion -->
+      <div id="language-toolbar" class="flex items-center gap-2 overflow-x-auto border-b border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 sm:px-4 py-2 no-print">
+        <label for="target-language-select" class="shrink-0 text-xs font-medium text-stone-600 dark:text-stone-300">Language</label>
+        <select id="target-language-select" aria-label="Target language" class="shrink-0 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs text-stone-700 dark:text-stone-200 focus:border-amber-500 focus:outline-none">
+          <option value="mr" selected>Marathi</option>
+          <option value="hi">Hindi</option>
+          <option value="gu">Gujarati</option>
+          <option value="bn">Bengali</option>
+          <option value="ta">Tamil</option>
+          <option value="te">Telugu</option>
+          <option value="kn">Kannada</option>
+          <option value="ml">Malayalam</option>
+          <option value="pa">Punjabi</option>
+          <option value="ur">Urdu</option>
+          <option value="en">English</option>
+        </select>
+        <button id="translate-note-btn" type="button" class="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700" title="Translate the full note into the selected language">
+          <i data-lucide="languages" class="h-3.5 w-3.5"></i>
+          <span>Translate meaning</span>
+        </button>
+        <span id="conversion-status" class="min-w-0 truncate text-xs text-stone-500 dark:text-stone-400" role="status" aria-live="polite"></span>
+      </div>
+
       <!-- Rich Text Formatting Toolbar -->
       <div id="format-toolbar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-stone-200 dark:border-stone-800 bg-stone-50/90 dark:bg-stone-900/90 px-3 sm:px-4 py-1.5 text-xs no-print">
+        <button id="undo-btn" type="button" class="shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Undo (Ctrl+Z)" aria-label="Undo">
+          <i data-lucide="undo-2" class="h-3.5 w-3.5"></i>
+        </button>
+        <button id="redo-btn" type="button" class="shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
+          <i data-lucide="redo-2" class="h-3.5 w-3.5"></i>
+        </button>
+        <div class="h-4 w-px bg-stone-300 dark:bg-stone-700 shrink-0 mx-0.5"></div>
+
         <!-- Font Family -->
         <select id="font-family-select" class="shrink-0 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 py-1 text-xs text-stone-700 dark:text-stone-200 focus:border-amber-500 focus:outline-none" title="Font family">
           <option value="Noto Sans Devanagari, Inter, sans-serif">Marathi Sans</option>
@@ -221,6 +328,13 @@
         <button type="button" data-cmd="removeFormat" class="fmt-btn shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Clear formatting">
           <i data-lucide="eraser" class="h-3.5 w-3.5"></i>
         </button>
+        <div class="h-4 w-px bg-stone-300 dark:bg-stone-700 shrink-0 mx-0.5"></div>
+        <button id="select-all-btn" type="button" class="shrink-0 rounded-md p-1.5 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700" title="Select all note text (Ctrl+A)" aria-label="Select all note text">
+          <i data-lucide="text-select" class="h-3.5 w-3.5"></i>
+        </button>
+        <button id="clear-note-btn" type="button" class="shrink-0 rounded-md p-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40" title="Clear note" aria-label="Clear note">
+          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+        </button>
       </div>
 
       <!-- Live Transliteration Bar -->
@@ -278,6 +392,94 @@
     </main>
   </div>
 
+  <!-- Converted Note Preview -->
+  <div id="conversion-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 dark:bg-black/70 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="conversion-preview-title">
+    <div class="w-full max-w-3xl rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 px-4 py-3">
+        <h2 id="conversion-preview-title" class="text-sm font-semibold text-stone-900 dark:text-stone-100">Converted note</h2>
+        <button id="close-conversion-preview-btn" type="button" class="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800" aria-label="Close converted note preview" title="Close">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3 p-4">
+        <p id="conversion-preview-description" class="text-xs text-stone-600 dark:text-stone-300"></p>
+        <textarea id="conversion-preview-output" readonly class="min-h-[40vh] w-full resize-y rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-950 p-3 text-base leading-relaxed text-stone-800 dark:text-stone-100 focus:outline-none devanagari"></textarea>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button id="copy-conversion-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i><span>Copy</span>
+          </button>
+          <button id="close-conversion-btn" type="button" class="rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">Keep original</button>
+          <button id="replace-note-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700">
+            <i data-lucide="replace" class="h-3.5 w-3.5"></i><span>Replace note</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Sign In -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 dark:bg-black/70 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="w-full max-w-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 px-5 py-4">
+        <h2 id="auth-modal-title" class="text-base font-semibold text-stone-900 dark:text-stone-100">Sync your notebooks</h2>
+        <button id="close-auth-modal-btn" type="button" class="rounded-lg p-1 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-700 dark:hover:text-stone-200" aria-label="Close sign-in dialog" title="Close">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="auth-form" class="space-y-4 p-5">
+        <div id="auth-mode-tabs" class="grid grid-cols-2 rounded-lg bg-stone-100 dark:bg-stone-800 p-1" role="group" aria-label="Account action">
+          <button id="auth-sign-in-tab" type="button" class="rounded-md bg-white dark:bg-stone-700 px-3 py-2 text-xs font-semibold text-stone-800 dark:text-stone-100 shadow-sm" aria-pressed="true">Sign in</button>
+          <button id="auth-sign-up-tab" type="button" class="rounded-md px-3 py-2 text-xs font-semibold text-stone-600 dark:text-stone-300" aria-pressed="false">Create account</button>
+        </div>
+        <div class="space-y-1.5">
+          <label for="auth-email-input" class="block text-xs font-semibold text-stone-700 dark:text-stone-300">Email</label>
+          <input id="auth-email-input" type="email" autocomplete="username" inputmode="email" required class="w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2.5 text-sm text-stone-900 dark:text-stone-100 focus:border-amber-500 focus:outline-none" placeholder="you@example.com" />
+        </div>
+        <div class="space-y-1.5">
+          <label for="auth-password-input" class="block text-xs font-semibold text-stone-700 dark:text-stone-300">Password</label>
+          <input id="auth-password-input" type="password" autocomplete="current-password" minlength="8" required class="w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2.5 text-sm text-stone-900 dark:text-stone-100 focus:border-amber-500 focus:outline-none" placeholder="At least 8 characters" />
+        </div>
+        <div id="auth-confirm-password-wrap" class="hidden space-y-1.5">
+          <label for="auth-confirm-password-input" class="block text-xs font-semibold text-stone-700 dark:text-stone-300">Confirm password</label>
+          <input id="auth-confirm-password-input" type="password" autocomplete="new-password" minlength="8" class="w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-2.5 text-sm text-stone-900 dark:text-stone-100 focus:border-amber-500 focus:outline-none" placeholder="Re-enter your password" />
+        </div>
+        <button id="auth-submit-btn" type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60">Sign in</button>
+        <button id="auth-reset-password-btn" type="button" class="w-full text-center text-xs font-medium text-amber-700 hover:underline dark:text-amber-400">Forgot password?</button>
+        <p id="auth-feedback" class="hidden text-xs text-stone-600 dark:text-stone-300" role="status" aria-live="polite"></p>
+        <p class="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">Your password is handled securely by Supabase. Notebook access is restricted to your account.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Usage Dashboard -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 dark:bg-black/70 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="w-full max-w-4xl overflow-hidden rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-xl">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 px-5 py-4">
+        <div><h2 id="admin-modal-title" class="text-base font-semibold">Usage dashboard</h2><p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">Private account and activity overview</p></div>
+        <button id="close-admin-modal-btn" type="button" class="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800" aria-label="Close dashboard" title="Close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="max-h-[75vh] space-y-5 overflow-y-auto p-5">
+        <p id="admin-dashboard-status" class="text-xs text-stone-500 dark:text-stone-400" role="status" aria-live="polite">Loading usage data…</p>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div class="border-l-2 border-amber-500 pl-3"><p class="text-xs text-stone-500 dark:text-stone-400">Registered accounts</p><p id="admin-total-users" class="mt-1 text-2xl font-semibold">—</p></div>
+          <div class="border-l-2 border-emerald-500 pl-3"><p class="text-xs text-stone-500 dark:text-stone-400">Active in last 5 minutes</p><p id="admin-active-users" class="mt-1 text-2xl font-semibold">—</p></div>
+          <div class="border-l-2 border-sky-500 pl-3"><p class="text-xs text-stone-500 dark:text-stone-400">Guest sessions</p><p id="admin-guest-sessions" class="mt-1 text-2xl font-semibold">—</p></div>
+        </div>
+        <div class="flex items-center justify-between border-t border-stone-200 pt-4 dark:border-stone-800">
+          <h3 class="text-sm font-semibold">Recent accounts</h3>
+          <button id="refresh-admin-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-1.5 text-xs font-medium hover:bg-stone-50 dark:hover:bg-stone-800"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i><span>Refresh</span></button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[34rem] text-left text-xs">
+            <thead class="border-b border-stone-200 text-stone-500 dark:border-stone-700 dark:text-stone-400"><tr><th class="py-2 pr-3 font-medium">Email</th><th class="py-2 pr-3 font-medium">Created</th><th class="py-2 pr-3 font-medium">Last sign-in</th><th class="py-2 font-medium">Activity</th></tr></thead>
+            <tbody id="admin-users-table" class="divide-y divide-stone-100 dark:divide-stone-800"></tbody>
+          </table>
+        </div>
+        <p class="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">Guest sessions are approximate and begin counting after analytics is deployed. “Active” means a signed-in app sent a heartbeat within the last five minutes.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Typing Guide Modal -->
   <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 dark:bg-black/70 p-4 backdrop-blur-xs">
     <div class="w-full max-w-lg rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shadow-xl overflow-hidden">
@@ -318,6 +520,8 @@
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-200 rounded-xl bg-stone-900 dark:bg-stone-800 dark:border dark:border-stone-700 px-4 py-2.5 text-xs font-medium text-white shadow-lg no-print"></div>
 
-  <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config/supabase-config.js"></script>
+  <script src="assets/js/app.js"></script>
 </body>
 </html>

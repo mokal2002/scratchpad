@@ -11,6 +11,57 @@ body {
   font-family: var(--font-devanagari);
 }
 
+.urdu-script {
+  font-family: 'Noto Nastaliq Urdu', serif !important;
+  line-height: 2.2;
+}
+
+.script-swatch {
+  display: flex;
+  min-height: 9rem;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+.script-swatch span {
+  font-family: var(--font-devanagari);
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.script-swatch small {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+}
+
+.script-swatch-amber {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.script-swatch-green {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.script-swatch-blue {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.script-swatch-red {
+  background: #fee2e2;
+  color: #7f1d1d;
+  direction: rtl;
+  font-family: 'Noto Nastaliq Urdu', serif;
+}
+
+.script-swatch-red span {
+  font-family: 'Noto Nastaliq Urdu', serif;
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
